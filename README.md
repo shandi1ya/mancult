@@ -4,9 +4,9 @@
 
 Select a cover to explore Ode, Desportivos ’26 or Vignette.
 
-<a href="https://mancult-pied.vercel.app/ode.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-ode-flyer.webp" width="31%" alt="Ode case study"></a>
-<a href="https://mancult-pied.vercel.app/desportivos.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-desportivos-map.webp" width="31%" alt="Desportivos ’26 case study"></a>
-<a href="https://mancult-pied.vercel.app/vignette.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-vignette-logo.webp" width="31%" alt="Vignette case study"></a>
+<a href="https://mancult-pied.vercel.app/ode.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-ode-flyer.webp" width="21%" alt="Ode case study"></a>
+<a href="https://mancult-pied.vercel.app/desportivos.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-desportivos-map.webp" width="44.55%" alt="Desportivos ’26 case study"></a>
+<a href="https://mancult-pied.vercel.app/vignette.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-vignette-logo.webp" width="29.7%" alt="Vignette case study"></a>
 
 <details>
 <summary><strong>First delivery · How do I play?</strong></summary>
