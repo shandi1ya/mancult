@@ -1,6 +1,23 @@
-# Amritanshu Kumar Shandilya — portfolio
+# Amritanshu Kumar Shandilya · Design portfolio
 
-Plain HTML, CSS and JavaScript. No build step. Open `index.html` in a browser and it works.
+[View the portfolio](https://mancult-pied.vercel.app) · [Browse posters](https://mancult-pied.vercel.app/posters.html) · [Play Red’s Delivery Run](https://mancult-pied.vercel.app/game/)
+
+Select a cover to explore Ode, Desportivos ’26 or Vignette.
+
+<a href="https://mancult-pied.vercel.app/ode.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-ode-flyer.webp" width="31%" alt="Ode case study"></a>
+<a href="https://mancult-pied.vercel.app/desportivos.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-desportivos-map.webp" width="31%" alt="Desportivos ’26 case study"></a>
+<a href="https://mancult-pied.vercel.app/vignette.html"><img src="https://raw.githubusercontent.com/shandi1ya/mancult/main/images/card-vignette-logo.webp" width="31%" alt="Vignette case study"></a>
+
+<details>
+<summary><strong>First delivery · How do I play?</strong></summary>
+
+Tap or press <kbd>Space</kbd> to flap. Pick up a letter, then fly low over a mailbox to deliver it. Watch for posters from the portfolio along the route.
+
+</details>
+
+## Run locally
+
+Open `index.html` in a browser. The site uses HTML, CSS and vanilla JavaScript with no build step.
 
 ## Files
 
