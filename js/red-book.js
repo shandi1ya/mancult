@@ -77,8 +77,12 @@
   }
   function display(){
     const [label,title,src,copy,bg]=books[id][2][page];
-    const img=$('.book-figure img');
+    // A reused image can show the previous study under a new caption on slow connections.
+    const img=new Image();
     img.alt=books[id][0]+' · '+title;
+    img.setAttribute('aria-busy','true');
+    img.onload=img.onerror=()=>img.removeAttribute('aria-busy');
+    $('.book-figure img').replaceWith(img);
     img.src='images/'+src;img.style.background=bg||'transparent';
     $('.book-figure').style.backgroundColor=bg||'#fff';
     $('figcaption').textContent=label;

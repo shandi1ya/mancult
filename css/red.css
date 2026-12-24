@@ -45,6 +45,8 @@ button.messenger__bird {margin:0; padding:0; border:0; background:none;}
 .book-spread{display:grid;grid-template-columns:1.15fr 1fr;border-top:1px solid var(--line);}
 .book-figure{position:relative;margin:0;display:grid;place-items:center;min-width:0;padding:24px;border-right:1px solid var(--line);}
 .book-figure img {width:100%;height:clamp(265px,50vh,470px);object-fit:contain;}
+.book-figure img[aria-busy]{opacity:0;}
+.book-figure:has(img[aria-busy])::before{content:'Loading artwork…';position:absolute;font-size:14px;background:white;color:#171717;padding:6px 12px;border-radius:4px;}
 .book-figure figcaption{position:absolute;left:18px;bottom:16px;padding:2px 12px;border:1.5px solid;border-radius:4px;background:var(--paper);font:700 14px/1.7 var(--font-body);rotate:-4deg;}
 .book-note{padding:clamp(18px,3vw,36px);display:flex;flex-direction:column;gap:20px;background:linear-gradient(90deg,#00000005,transparent 14px),var(--bg);}
 .book-note h2{margin-bottom:13px;font-size:clamp(29px,3.5vw,43px);}
