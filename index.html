@@ -15,23 +15,26 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbfbf9">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=flow-1">
 <link rel="stylesheet" href="css/red.css?v=red-2">
+<link rel="preload" as="image" href="images/portrait-bitmap-hd.png">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="nav" aria-label="Main">
   <div class="nav__pill">
     <a class="nav__brand" href="index.html" aria-label="Amritanshu, home">Amritanshu <span class="nav__wink" aria-hidden="true">;)</span></a>
-    <div class="nav__links">
-      <a href="index.html#work" data-scramble data-sec="work">Work</a>
-      <a href="index.html#approach" data-scramble data-sec="approach">Approach</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav__links" id="nav-links">
+      <a href="#work" data-scramble data-sec="work">Work</a>
+      <a href="#approach" data-scramble data-sec="approach">Approach</a>
       <a href="posters.html" data-scramble>Posters</a>
     </div>
-    <a class="nav__cta" href="index.html#contact">Let&rsquo;s talk</a>
+    <a class="nav__cta" href="#contact">Let&rsquo;s talk</a>
   </div>
 </nav>
 
+<main id="main">
 <header class="hero">
   <div class="wrap hero__grid">
     <div>
@@ -53,14 +56,13 @@
 
 <div class="ticker" aria-hidden="true">
   <div class="ticker__track">
-    <span>Brand identity</span><span>Event branding</span><span>Posters</span><span>Mascots</span><span>Merch</span><span>UI/UX</span>
-    <span>Brand identity</span><span>Event branding</span><span>Posters</span><span>Mascots</span><span>Merch</span><span>UI/UX</span>
+    <span>Brand identity</span><span>Event branding</span><span>Packaging</span><span>Posters</span><span>Mascots</span><span>Merch</span><span>UI/UX</span>
+    <span>Brand identity</span><span>Event branding</span><span>Packaging</span><span>Posters</span><span>Mascots</span><span>Merch</span><span>UI/UX</span>
   </div>
 </div>
 
 <!-- WORK: copy one <a class="work"> block to add a project. -->
 <section class="section" id="work">
-<span id="main"></span>
   <div class="wrap">
     <h2 class="h2" data-reveal>Work</h2>
     <!-- Stacked cards: each one sticks and the next slides over it.
@@ -68,7 +70,7 @@
          To add a project, copy one <a class="stack__card"> block and bump --i. -->
     <div class="stack">
 
-    <a class="stack__card" href="ode.html" style="--i:0; --bg:#f0efeb; --ink:#111111; --pop:#c8330c;">
+    <a class="stack__card" id="ode" href="ode.html" style="--i:0; --bg:#f0efeb; --ink:#111111; --pop:#c8330c;">
       <div class="stack__text">
         <span class="stack__no">01 / 05</span>
         <h3>Ode</h3>
@@ -79,13 +81,13 @@
       </div>
       <div class="stack__media" style="background:#e7e0f2">
         <div class="stack__ode">
-          <img loading="lazy" decoding="async" src="images/card-ode-planner.webp" alt="Ode planner cover" style="aspect-ratio:4/5">
-          <img loading="lazy" decoding="async" src="images/card-ode-flyer.webp" alt="Ode flyer: how Ode works" style="aspect-ratio:1/1.415">
+          <img loading="lazy" decoding="async" src="images/card-ode-planner.webp" alt="Ode planner cover" style="aspect-ratio:4/5" width="800" height="1000">
+          <img loading="lazy" decoding="async" src="images/card-ode-flyer.webp" alt="Ode flyer: how Ode works" style="aspect-ratio:1/1.415" width="800" height="1132">
         </div>
       </div>
     </a>
 
-    <a class="stack__card" href="desportivos.html" style="--i:1; --bg:#111111; --ink:#ffffff; --pop:#ff4a1c;">
+    <a class="stack__card" id="desportivos" href="desportivos.html" style="--i:1; --bg:#111111; --ink:#ffffff; --pop:#ff4a1c;">
       <div class="stack__text">
         <span class="stack__no">02 / 05</span>
         <h3>Desportivos &rsquo;26</h3>
@@ -95,12 +97,11 @@
         <span class="stack__cta">View project <span aria-hidden="true">&rarr;</span></span>
       </div>
       <div class="stack__media">
-        <img class="stack__img stack__img--a" style="object-position:0% 30%" loading="lazy" decoding="async" src="images/card-desportivos-map.webp" alt="Desportivos pixel-art campus map">
-        <img class="stack__img stack__img--b" loading="lazy" decoding="async" src="images/group-3-3x-mu99zchq-7psx.webp" alt="Desportivos mascot">
+        <img class="stack__img stack__img--a" style="object-position:0% 30%" loading="lazy" decoding="async" src="images/card-desportivos-map.webp" alt="Desportivos pixel-art campus map" width="1000" height="667">
       </div>
     </a>
 
-    <a class="stack__card" href="vignette.html" style="--i:2; --bg:#f0efeb; --ink:#111111; --pop:#c8330c;">
+    <a class="stack__card" id="vignette" href="vignette.html" style="--i:2; --bg:#f0efeb; --ink:#111111; --pop:#c8330c;">
       <div class="stack__text">
         <span class="stack__no">03 / 05</span>
         <h3>Vignette</h3>
@@ -110,12 +111,11 @@
         <span class="stack__cta">View project <span aria-hidden="true">&rarr;</span></span>
       </div>
       <div class="stack__media">
-        <img class="stack__img stack__img--a" style="object-fit:contain; background:#2b78d4" loading="lazy" decoding="async" src="images/card-vignette-logo.webp" alt="Vignette logo: a hand holding a paintbrush">
-        <img class="stack__img stack__img--b" loading="lazy" decoding="async" src="images/vignette-mascot.webp" alt="Vignette octopus mascot">
+        <img class="stack__img stack__img--a" style="object-fit:contain; background:#2b78d4" loading="lazy" decoding="async" src="images/card-vignette-logo.webp" alt="Vignette logo: a hand holding a paintbrush" width="1000" height="1000">
       </div>
     </a>
 
-    <a class="stack__card" id="first-draft" href="first-draft.html" style="--i:3; --bg:#ffd3d5; --ink:#111111; --pop:#171313; scroll-margin-top:var(--top)">
+    <a class="stack__card" id="first-draft" href="first-draft.html" style="--i:3; --bg:#ffd3d5; --ink:#111111; --pop:#171313;">
       <div class="stack__text">
         <span class="stack__no">04 / 05</span>
         <h3>First Draft</h3>
@@ -129,7 +129,7 @@
       </div>
     </a>
 
-    <a class="stack__card" href="posters.html" style="--i:4; --bg:#111111; --ink:#ffffff; --pop:#ff4a1c;">
+    <a class="stack__card" id="posters" href="posters.html" style="--i:4; --bg:#111111; --ink:#ffffff; --pop:#ff4a1c;">
       <div class="stack__text">
         <span class="stack__no">05 / 05</span>
         <h3>Posters</h3>
@@ -140,9 +140,9 @@
       </div>
       <div class="stack__media">
         <div class="stack__fan">
-          <img loading="lazy" decoding="async" src="images/poster-shaayar.webp" alt="Shaayar poster">
-          <img loading="lazy" decoding="async" src="images/brave-and-bold-mu9lless-5lg8.webp" alt="Brave and Bold poster">
-          <img loading="lazy" decoding="async" src="images/art-is-you-mu9kw4ww-nc8p.webp" alt="Art is you poster">
+          <img loading="lazy" decoding="async" src="images/poster-shaayar.webp" alt="Shaayar poster" width="1080" height="1350">
+          <img loading="lazy" decoding="async" src="images/brave-and-bold-mu9lless-5lg8.webp" alt="Brave and Bold poster" width="960" height="1200">
+          <img loading="lazy" decoding="async" src="images/art-is-you-mu9kw4ww-nc8p.webp" alt="Art is you poster" width="960" height="1200">
         </div>
       </div>
     </a>
@@ -192,20 +192,21 @@
     <!-- Red, the messenger owl. Clicking the email sends him off with a letter; clicking Red opens his game. -->
     <div class="messenger">
       <span class="messenger__say" aria-hidden="true">I&rsquo;ll deliver it.</span>
-      <a class="messenger__bird" href="game/" aria-label="Play Red&rsquo;s Delivery Run"><span class="messenger__letter"></span><img src="images/red.webp?v=c874849d" alt=""></a>
+      <a class="messenger__bird" href="game/" aria-label="Play Red&rsquo;s Delivery Run"><span class="messenger__letter"></span><img src="images/red.webp?v=c874849d" alt="" width="384" height="384"></a>
       <span class="messenger__perch" aria-hidden="true"></span>
     </div>
   </div>
 </section>
 
+</main>
 <footer class="footer">
   <div class="wrap">
     <span>&copy; 2026 Amritanshu Kumar Shandilya &middot; Jaipur, India</span>
     <a href="#top">Back to top &uarr;</a>
   </div>
 </footer>
-<script src="js/main.js"></script>
+<script src="js/main.js?v=flow-1"></script>
 <script src="js/red-art.js?v=red-2"></script>
-<script src="js/red.js?v=red-2"></script>
+<script src="js/red.js?v=flow-1"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbfbf9">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=flow-1">
 <link rel="stylesheet" href="/css/red.css?v=red-2">
 </head>
 <body id="top">
@@ -23,7 +23,8 @@
 <nav class="nav" aria-label="Main">
   <div class="nav__pill">
     <a class="nav__brand" href="/index.html" aria-label="Amritanshu, home">Amritanshu <span class="nav__wink" aria-hidden="true">;)</span></a>
-    <div class="nav__links">
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav__links" id="nav-links">
       <a href="/index.html#work" data-scramble data-sec="work">Work</a>
       <a href="/index.html#approach" data-scramble data-sec="approach">Approach</a>
       <a href="/posters.html" data-scramble>Posters</a>
@@ -33,14 +34,14 @@
 </nav>
 
 
-<main id="main" class="wrap" style="min-height:70vh; display:grid; place-items:center; text-align:center; padding:80px 0">
+<main id="main" class="wrap" style="min-height:70vh; display:grid; place-items:center; text-align:center; padding-block:80px">
   <div style="display:flex; flex-direction:column; align-items:center; gap:20px">
     <span class="messenger__bird messenger__bird--lost" data-look="lost">
-      <img src="/images/red.webp?v=c874849d" alt="Red, a pixel owl wearing rimless glasses">
+      <img src="/images/red.webp?v=c874849d" alt="Red, a pixel owl wearing rimless glasses" width="384" height="384">
     </span>
     <h1 style="font-size:clamp(48px,8vw,96px)">Hoo? 404.</h1>
     <p style="color:var(--muted); max-width:36ch">Red looked everywhere. This page doesn&rsquo;t exist.</p>
-    <a class="btn" href="/index.html">Back to the work</a>
+    <a class="btn" href="/index.html#work">Back to the work</a>
   </div>
 </main>
 <footer class="footer">
@@ -49,8 +50,8 @@
     <a href="#top">Back to top &uarr;</a>
   </div>
 </footer>
-<script src="/js/main.js"></script>
+<script src="/js/main.js?v=flow-1"></script>
 <script src="/js/red-art.js?v=red-2"></script>
-<script src="/js/red.js?v=red-2"></script>
+<script src="/js/red.js?v=flow-1"></script>
 </body>
 </html>

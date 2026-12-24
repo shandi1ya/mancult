@@ -13,7 +13,7 @@
   const pen=canvas.getContext('2d');
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const sprite=new Image();
-  sprite.src=new URL('images/red-sprites.png',document.baseURI);
+  sprite.src=new URL('red-sprites.png',base.src);
   let visible=false,lastMove=Date.now(),busyUntil=0,clock,raf,previous='',gesture='',timer;
   let aimX=0,aimY=0,offsetX=0,offsetY=0,drag=null,blockUntil=0;
   let nextBlink=Date.now()+2300,nextLift=Date.now()+7000;
@@ -107,7 +107,11 @@
   reset.type='button';reset.className='red-reset';reset.textContent='Call Red back';
   reset.addEventListener('click',()=>{home();bird.focus({preventScroll:true});});
   wrap.append(reset);
-  window.addEventListener('resize',home);
+  let previousWidth=innerWidth;
+  window.addEventListener('resize',()=>{
+    if(innerWidth!==previousWidth && (drag||offsetX||offsetY))home();
+    previousWidth=innerWidth;
+  });
   window.addEventListener('keydown',e=>{if(e.key==='Escape')home();});
   contact.querySelector('[data-send]')?.addEventListener('click',home);
   bird.addEventListener('dragstart',e=>e.preventDefault());

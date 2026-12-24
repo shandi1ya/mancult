@@ -121,5 +121,5 @@ window.makeRedWardrobe = function ({$, SPR, G, show, focusFirst, store, levelBes
       }catch(e){if(e.name!=='AbortError')download();}
     });
   }
-  return {open,wear,palette,weather,card};
+  return {open,wear,preview,palette,weather,card};
 };

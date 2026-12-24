@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbfbf9">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=flow-1">
 <link rel="stylesheet" href="css/red.css?v=red-2">
 </head>
 <body id="top">
@@ -23,7 +23,8 @@
 <nav class="nav" aria-label="Main">
   <div class="nav__pill">
     <a class="nav__brand" href="index.html" aria-label="Amritanshu, home">Amritanshu <span class="nav__wink" aria-hidden="true">;)</span></a>
-    <div class="nav__links">
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav__links" id="nav-links">
       <a href="index.html#work" data-scramble data-sec="work">Work</a>
       <a href="index.html#approach" data-scramble data-sec="approach">Approach</a>
       <a href="posters.html" data-scramble aria-current="page">Posters</a>
@@ -34,7 +35,7 @@
 
 <header class="case-head">
   <div class="wrap">
-    <a class="back" href="index.html#work">&larr; All work</a>
+    <a class="back" href="index.html#posters">&larr; All work</a>
     <h1>Posters</h1>
     <p class="lead">Nineteen poster studies: collage, grain, heavy display lettering and Hindi type. Click any poster to see it large.</p>
     <dl class="facts">
@@ -46,25 +47,25 @@
 <main class="wrap" id="main">
   <!-- Add a poster: copy one line below and change the file name and alt text. -->
   <div class="gallery">
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/art-is-you-mu9kw4ww-nc8p.webp" alt="Art is you poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/the-truth-mu9kxz49-0ne3.webp" alt="The Truth poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/flow-mu9kzrck-174x.webp" alt="Flow poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/brave-and-bold-mu9l1sfr-ub3q.webp" alt="Brave and Bold poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/recit-mu9l22p8-nsyb.webp" alt="Recit poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-shaayar.webp" alt="Shaayar poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/makunouchi-ippo-mu9lh8ep-1t9d.webp" alt="Makunouchi Ippo poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/vinland-saga1-mu9kydem-fs41.webp" alt="Vinland Saga poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-democracy.webp" alt="Democracy poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-obsession.webp" alt="Obsession poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-monotony.webp" alt="Monotony poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-nature.webp" alt="Nature poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-verdant.webp" alt="Verdant poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-monkey-man.webp" alt="Monkey Man poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-devdas.webp" alt="Devdas poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-abstract-art.webp" alt="Abstract Art poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-text-style.webp" alt="Text Style poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-first-draft.webp" alt="First Draft poster"></button>
-    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-stamp.webp" alt="Stamp poster"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/art-is-you-mu9kw4ww-nc8p.webp" alt="Art is you poster" width="960" height="1200"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/the-truth-mu9kxz49-0ne3.webp" alt="The Truth poster" width="960" height="1200"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/flow-mu9kzrck-174x.webp" alt="Flow poster" width="960" height="1200"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/brave-and-bold-mu9l1sfr-ub3q.webp" alt="Brave and Bold poster" width="960" height="1200"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/recit-mu9l22p8-nsyb.webp" alt="Recit poster" width="960" height="1200"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-shaayar.webp" alt="Shaayar poster" width="1080" height="1350"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/makunouchi-ippo-mu9lh8ep-1t9d.webp" alt="Makunouchi Ippo poster" width="960" height="1200"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/vinland-saga1-mu9kydem-fs41.webp" alt="Vinland Saga poster" width="960" height="1200"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-democracy.webp" alt="Democracy poster" width="879" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-obsession.webp" alt="Obsession poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-monotony.webp" alt="Monotony poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-nature.webp" alt="Nature poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-verdant.webp" alt="Verdant poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-monkey-man.webp" alt="Monkey Man poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-devdas.webp" alt="Devdas poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-abstract-art.webp" alt="Abstract Art poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-text-style.webp" alt="Text Style poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-first-draft.webp" alt="First Draft poster" width="880" height="1100"></button>
+    <button class="frame" type="button" data-zoom><img loading="lazy" decoding="async" src="images/poster-stamp.webp" alt="Stamp poster" width="1000" height="1000"></button>
   </div>
 
   <a class="next" href="ode.html"><small class="label">Next project</small><span>Ode &rarr;</span></a>
@@ -85,7 +86,7 @@
     <!-- Red, the messenger owl. Clicking the email sends him off with a letter. -->
     <div class="messenger">
       <span class="messenger__say" aria-hidden="true">I&rsquo;ll deliver it.</span>
-      <a class="messenger__bird" href="game/" aria-label="Play Red&rsquo;s Delivery Run" data-look="posters"><span class="messenger__letter"></span><img src="images/red.webp?v=c874849d" alt=""></a>
+      <a class="messenger__bird" href="game/" aria-label="Play Red&rsquo;s Delivery Run" data-look="posters"><span class="messenger__letter"></span><img src="images/red.webp?v=c874849d" alt="" width="384" height="384"></a>
       <span class="messenger__perch"></span>
     </div>
   </div>
@@ -97,8 +98,8 @@
     <a href="#top">Back to top &uarr;</a>
   </div>
 </footer>
-<script src="js/main.js"></script>
+<script src="js/main.js?v=flow-1"></script>
 <script src="js/red-art.js?v=red-2"></script>
-<script src="js/red.js?v=red-2"></script>
+<script src="js/red.js?v=flow-1"></script>
 </body>
 </html>

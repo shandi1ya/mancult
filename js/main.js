@@ -1,113 +1,167 @@
-// Nav: hide on scroll down, show on scroll up; shadow once scrolled; highlight current section
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const nav = document.querySelector('.nav');
 if (nav) {
+  const toggle = nav.querySelector('.nav__toggle');
+  const narrow = matchMedia('(max-width: 640px)');
+  const setMenu = open => {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+  };
+  nav.classList.add('enhanced');
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  document.addEventListener('click', e => {
+    if (nav.classList.contains('is-open') && !toggle.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenu(false);
+      toggle.focus({preventScroll: true});
+    }
+  });
+  nav.addEventListener('focusout', e => {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false);
+  });
+  narrow.addEventListener?.('change', () => setMenu(false));
   let lastY = scrollY, tick = false;
   const onScroll = () => {
     tick = false;
-    const y = scrollY;
+    const y = Math.max(scrollY, 0);
     nav.classList.toggle('is-scrolled', y > 10);
-    if (Math.abs(y - lastY) > 6) { nav.classList.toggle('is-hidden', y > lastY && y > 160); lastY = y; }
+    if (Math.abs(y - lastY) > 6) {
+      const keep = nav.classList.contains('is-open') || nav.querySelector(':focus-visible');
+      nav.classList.toggle('is-hidden', !keep && y > lastY && y > 160);
+      lastY = y;
+    }
   };
-  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('scroll', () => {
+    if (!tick) { tick = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
   nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
-  const secLinks = [...nav.querySelectorAll('[data-sec]')];
-  const secs = secLinks.map(l => document.getElementById(l.dataset.sec)).filter(Boolean);
-  if (secs.length) {
-    const so = new IntersectionObserver(es => es.forEach(e => {
-      const l = nav.querySelector('[data-sec="' + e.target.id + '"]');
-      if (l) l.classList.toggle('is-active', e.isIntersecting);
-    }), { rootMargin: '-45% 0px -50% 0px' });
-    secs.forEach(s => so.observe(s));
-  }
-}
-
-// Nav links: letters scramble through pixel glyphs on hover, then settle
-const GLYPHS = '#%&*+=?@$<>/\\01';
-document.querySelectorAll('[data-scramble]').forEach(el => {
-  const txt = el.textContent; let raf, f;
-  el.style.minWidth = el.offsetWidth ? '' : '';
-  const run = () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    cancelAnimationFrame(raf); f = 0;
-    const step = () => {
-      f++;
-      const done = Math.floor(f / 2);
-      el.textContent = [...txt].map((c, i) => i < done ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
-      if (done < txt.length) raf = requestAnimationFrame(step); else el.textContent = txt;
-    };
-    step();
-  };
-  el.addEventListener('mouseenter', run);
-  el.addEventListener('focus', run);
-});
-
-// Lightbox: any <button data-zoom> containing an <img>
-const lb = document.createElement('div');
-lb.className = 'lightbox';
-lb.innerHTML = '<img alt="">';
-document.body.appendChild(lb);
-const lbImg = lb.querySelector('img');
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-zoom]');
-  if (!b) return;
-  const img = b.querySelector('img');
-  lbImg.src = img.currentSrc || img.src;
-  lbImg.alt = img.alt;
-  lb.classList.add('is-open');
-});
-lb.addEventListener('click', () => lb.classList.remove('is-open'));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('is-open'); });
-
-// Fade sections in as they scroll into view
-const io = new IntersectionObserver(entries => {
-  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-}, { rootMargin: '0px 0px -8% 0px' });
-// Motion: auto-reveal more of each page, staggered within groups
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!calm) {
-  // Headline: words rise out of a mask on load
-  const h1 = document.querySelector('.hero h1, main h1, header h1, h1');
-  if (h1) {
-    let n = 0;
-    const walk = node => [...node.childNodes].forEach(c => {
-      if (c.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        c.textContent.split(/(\s+)/).forEach(part => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-          const o = document.createElement('span'); o.className = 'w';
-          const i = document.createElement('span'); i.textContent = part; i.style.transitionDelay = (120 + n++ * 55) + 'ms';
-          o.appendChild(i); frag.appendChild(o);
-        });
-        c.replaceWith(frag);
-      } else if (c.nodeType === 1) walk(c);
+  onScroll();
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const link = nav.querySelector('[data-sec="' + entry.target.id + '"]');
+        link.classList.toggle('is-active', entry.isIntersecting);
+      }
+    }, { rootMargin: '-34% 0px -55% 0px' });
+    nav.querySelectorAll('[data-sec]').forEach(link => {
+      const section = document.getElementById(link.dataset.sec);
+      if (section) observer.observe(section);
     });
-    walk(h1); h1.classList.add('is-split');
-    requestAnimationFrame(() => requestAnimationFrame(() => h1.classList.add('is-in')));
-    const after = [...(h1.parentElement?.children || [])].filter(el => el !== h1 && !el.hasAttribute('data-reveal'));
-    after.forEach((el, i) => { el.setAttribute('data-reveal', ''); el.style.transitionDelay = (260 + n * 55 + i * 90) + 'ms'; });
-  }
-  // Everything else worth revealing
-  const sel = '.block__text, .block__media > *, .gallery > *, .next, .stack__text > *, .posters > *, .grid > *, .section .label, .footer .wrap';
-  document.querySelectorAll(sel).forEach(el => {
-    if (el.closest('[data-reveal]') || el.hasAttribute('data-reveal')) return;
-    el.setAttribute('data-reveal', '');
-    const sibs = [...el.parentElement.children].filter(s => s.matches(sel));
-    const idx = Math.min(sibs.indexOf(el), 5);
-    if (idx > 0) el.style.transitionDelay = idx * 80 + 'ms';
-  });
-  document.querySelectorAll('.steps > [data-reveal]').forEach((el, i) => { el.style.transitionDelay = i * 110 + 'ms'; });
-  // Ticker speeds up with scroll, then eases back
-  const tk = document.querySelector('.ticker__track');
-  const anim = tk && tk.getAnimations && tk.getAnimations()[0];
-  if (anim) {
-    let lastY = scrollY, rate = 1, raf2 = 0;
-    const ease = () => { rate += (1 - rate) * .06; anim.playbackRate = rate; raf2 = Math.abs(rate - 1) > .01 ? requestAnimationFrame(ease) : (anim.playbackRate = 1, 0); };
-    addEventListener('scroll', () => { const v = Math.abs(scrollY - lastY); lastY = scrollY; rate = Math.min(6, Math.max(rate, 1 + v * .08)); if (!raf2) raf2 = requestAnimationFrame(ease); }, { passive: true });
   }
 }
-document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
 
+// Animate a separate layer. The link's size and accessible name stay constant.
+const glyphs = '#%&*+=?@$<>/01';
+document.querySelectorAll('[data-scramble]').forEach(link => {
+  const label = link.textContent;
+  const overlay = document.createElement('span');
+  overlay.className = 'glyphs';
+  overlay.setAttribute('aria-hidden', 'true');
+  link.append(overlay);
+  link.addEventListener('pointerenter', e => {
+    if (motion.matches || e.pointerType !== 'mouse' || overlay.textContent) return;
+    let start;
+    function animate(time) {
+      start ??= time;
+      const n = Math.floor((time - start) / 28);
+      if (n >= label.length || !link.matches(':hover')) {
+        overlay.textContent = '';
+        return;
+      }
+      overlay.textContent = [...label].map((c, i) => i < n ? c : glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  });
+});
+
+const gallery = [...document.querySelectorAll('button[data-zoom]')];
+if (gallery.length) {
+  const viewer = document.createElement('dialog');
+  viewer.className = 'lightbox';
+  viewer.setAttribute('aria-label', 'Project images');
+  viewer.innerHTML = `
+    <div class="lightbox__bar">
+      <span role="status" aria-atomic="true"></span>
+      <button type="button" aria-label="Close viewer" autofocus>×</button>
+    </div>
+    <div class="lightbox__stage"><img alt=""></div>
+    <div class="lightbox__controls">
+      <button type="button" aria-label="Previous image">←</button>
+      <button type="button" aria-label="Next image">→</button>
+    </div>`;
+  document.body.append(viewer);
+  const [close, previous, next] = viewer.querySelectorAll('button');
+  const picture = viewer.querySelector('img');
+  const status = viewer.querySelector('[role="status"]');
+  const stage = viewer.querySelector('.lightbox__stage');
+  let index, opener, touch;
+  function display(i) {
+    index = (i + gallery.length) % gallery.length;
+    const frame = gallery[index], img = frame.querySelector('img');
+    picture.style.backgroundColor = getComputedStyle(frame).backgroundColor;
+    picture.classList.toggle('padded', frame.classList.contains('is-pad'));
+    picture.alt = img.alt;
+    picture.src = img.dataset.full || img.currentSrc || img.src;
+    status.textContent = (index + 1) + ' / ' + gallery.length + '  ·  ' + img.alt;
+  }
+  gallery.forEach((frame, i) => {
+    frame.setAttribute('aria-haspopup', 'dialog');
+    frame.addEventListener('click', () => {
+      opener = frame;
+      display(i);
+      if (!viewer.showModal) { window.open(picture.src, '_blank', 'noopener'); return; }
+      viewer.showModal();
+      document.documentElement.classList.add('viewing');
+    });
+  });
+  previous.onclick = () => display(index - 1);
+  next.onclick = () => display(index + 1);
+  close.onclick = () => viewer.close();
+  viewer.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      display(index + (e.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  viewer.addEventListener('click', e => {
+    if (!e.target.closest('button')) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    document.documentElement.classList.remove('viewing');
+    picture.removeAttribute('src');
+    opener.focus({preventScroll: true});
+  });
+  stage.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 ? e.touches[0] : null;
+  }, {passive:true});
+  stage.addEventListener('touchcancel', () => { touch = null; });
+  stage.addEventListener('touchend', e => {
+    if (!touch || e.touches.length || (window.visualViewport?.scale || 1) > 1) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (e.cancelable) e.preventDefault();
+      display(index + (dx < 0 ? 1 : -1));
+    }
+    touch = null;
+  }, {passive:false});
+}
+
+// Start a short entrance only when content approaches the viewport.
+// Everything remains readable if scripts, observers or motion are disabled.
+if (!motion.matches && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-in');
+      observer.unobserve(entry.target);
+    }
+  }, {rootMargin:'80px 0px'});
+  document.querySelectorAll('[data-reveal], .gallery > *, .next, .stack__text').forEach(el => observer.observe(el));
+}
 
 // Red, the messenger: hover the email and he picks up the letter; click and he flies off with it
 const contact = document.querySelector('.contact');
@@ -118,14 +172,42 @@ if (contact && mail) {
   mail.addEventListener('mouseleave', () => ready(false));
   mail.addEventListener('focus', () => ready(true));
   mail.addEventListener('blur', () => ready(false));
-  mail.addEventListener('click', e => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    e.preventDefault();
+  let sent;
+  mail.addEventListener('click', () => {
+    if (motion.matches) return;
+    // Leave the native mail link in the user's click gesture.
+    clearTimeout(sent);
     contact.classList.remove('is-ready', 'is-back');
     contact.classList.add('is-sending');
-    setTimeout(() => { location.href = mail.href; }, 1400);
-    setTimeout(() => { contact.classList.remove('is-sending'); contact.classList.add('is-back'); }, 2400);
+    sent = setTimeout(() => {
+      contact.classList.remove('is-sending');
+      contact.classList.add('is-back');
+    }, 1550);
   });
+  if (navigator.clipboard?.writeText) {
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'btn btn--ghost';
+    copy.setAttribute('aria-live', 'polite');
+    copy.textContent = 'Copy email';
+    let reset;
+    copy.onclick = async () => {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(mail.textContent.trim());
+        copy.textContent = 'Copied!';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(mail);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent = 'Email selected';
+      }
+      reset = setTimeout(() => { copy.textContent = 'Copy email'; }, 2200);
+    };
+    contact.querySelector('.contact__links')?.prepend(copy);
+  }
 }
 
 // Red is also a link to his game: hovering him changes what he says
@@ -143,22 +225,24 @@ if (contact && bird && say) {
 // Portrait pixels: every dot of the 1-bit image is a particle. Rendered into a
 // grid-sized buffer and scaled up with smoothing off, so it stays crisp and fast.
 const pf = document.querySelector('[data-pixels]');
-if (pf) {
+if (pf && !motion.matches && window.CanvasRenderingContext2D) {
   const cv = pf.querySelector('canvas'), ctx = cv.getContext('2d');
   const GW = 300, GH = 360; // native dot grid of portrait-bitmap-hd.png (2px dots)
   const buf = document.createElement('canvas'); buf.width = GW; buf.height = GH;
   const bctx = buf.getContext('2d'), img = bctx.createImageData(GW, GH), px32 = new Uint32Array(img.data.buffer);
   const INK = 0xff111111;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = true, activeUntil = 0;
   let N = 0, gx, gy, x, y, vx, vy, sx0, sy0, dl, mx = -1e9, my = -1e9, running = false, played = false, t0 = 0;
-  const INTRO = 2600; // ms for the assemble animation
+  const INTRO = 1100; // ms for the assemble animation
   const ease = t => 1 - Math.pow(1 - t, 4);
   const size = () => {
     const r = pf.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const width = Math.round(r.width * dpr), height = Math.round(r.height * dpr);
+    if (cv.width === width && cv.height === height) return;
+    cv.width = width; cv.height = height;
     ctx.imageSmoothingEnabled = false;
   };
-  const src = new Image(); src.src = pf.dataset.pixels;
+  const src = new Image();
   src.onload = () => {
     const t = document.createElement('canvas'); t.width = src.width; t.height = src.height;
     const tc = t.getContext('2d'); tc.imageSmoothingEnabled = false; tc.drawImage(src, 0, 0);
@@ -178,11 +262,15 @@ if (pf) {
       dl[n] = (gy[n] / GH) * 0.45 + Math.random() * 0.15; // top-to-bottom stagger, as a fraction of INTRO
     }
     size();
-    if (still) { t0 = -1e9; } else { t0 = performance.now(); }
+    if (!N) return;
+    t0 = performance.now();
+    pf.classList.add('interactive');
     start();
   };
-  const start = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+  const start = () => { if (N && !running && visible && !document.hidden && !motion.matches) { running = true; requestAnimationFrame(tick); } };
   const tick = now => {
+    if (!visible || document.hidden || motion.matches) { running = false; return; }
+    if (now > activeUntil) mx = my = -1e9;
     const R = 16, R2 = R * R;
     const it = (now - t0) / INTRO;
     if (it < 1) { // smooth, time-based assemble
@@ -221,44 +309,69 @@ if (pf) {
   const reset = () => { mx = my = -1e9; };
   pf.addEventListener('pointermove', e => {
     const r = pf.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
+    activeUntil = performance.now() + 350;
     if (!played) { played = true; pf.classList.add('is-played'); }
     start();
   });
   pf.addEventListener('pointerleave', reset);
   pf.addEventListener('pointercancel', reset);
   pf.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') reset(); });
-  window.addEventListener('resize', () => { size(); start(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else reset();
+    }).observe(pf);
+  }
+  document.addEventListener('visibilitychange', start);
+  motion.addEventListener?.('change', start);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { size(); start(); }).observe(pf);
+  else window.addEventListener('resize', () => { size(); start(); });
+  src.src = pf.dataset.pixels;
 }
 
-// Stacked work cards: shrink each card slightly as the next one covers it
+// Keep the stack only if every project can be read above the fold.
 const cards = [...document.querySelectorAll('.stack__card')];
-if (cards.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  let ticking = false;
+if (cards.length && 'ResizeObserver' in window) {
+  const stack = document.querySelector('.stack');
+  let ticking = false, stacked = false;
   const update = () => {
     ticking = false;
-    cards.forEach((c, i) => {
-      const next = cards[i + 1];
-      if (!next) return;
-      const top = parseFloat(getComputedStyle(c).top);
-      const gap = next.getBoundingClientRect().top - top;
-      const p = Math.min(1, Math.max(0, 1 - gap / c.offsetHeight));
-      c.style.setProperty('--s', (1 - p * 0.06).toFixed(4));
-      c.style.filter = p ? 'brightness(' + (1 - p * 0.25).toFixed(3) + ')' : '';
+    if (!stacked) return;
+    const progress = cards.slice(0, -1).map((card, i) => {
+      const gap = cards[i + 1].getBoundingClientRect().top - parseFloat(getComputedStyle(card).top);
+      return Math.min(1, Math.max(0, 1 - gap / card.offsetHeight)).toFixed(3);
+    });
+    progress.forEach((p, i) => {
+      const style = cards[i].style;
+      if (style.getPropertyValue('--covered') !== p) style.setProperty('--covered', p);
     });
   };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', update);
-  update();
+  const measure = () => {
+    stacked = !motion.matches && innerWidth > 760 &&
+      cards.every(card => card.offsetHeight + (84 + Number(card.style.getPropertyValue('--i')) * 16) + 8 <= innerHeight);
+    stack.classList.toggle('is-stacked', stacked);
+    if (stacked) update();
+    else cards.forEach(card => card.style.removeProperty('--covered'));
+  };
+  const observer = new ResizeObserver(measure);
+  cards.forEach(card => observer.observe(card));
+  addEventListener('scroll', () => {
+    if (stacked && !ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  addEventListener('resize', measure);
+  motion.addEventListener?.('change', measure);
+  measure();
 }
 
-
 // Cursor: a small dot that flips the colours beneath it and grows softly over links
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+if (!motion.matches && matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none)').matches) {
   const dot = document.createElement('div');
   dot.className = 'cursor'; dot.setAttribute('aria-hidden', 'true');
   document.body.appendChild(dot);
-  document.documentElement.classList.add('has-cursor');
   addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    document.documentElement.classList.add('has-cursor');
     dot.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
     dot.classList.add('is-on');
   }, { passive: true });
@@ -269,11 +382,5 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     const t = e.target;
     dot.classList.toggle('is-link', !!t.closest('a, button, [role="button"], [data-zoom], label, summary'));
     dot.classList.toggle('is-hidden', !!t.closest('input, textarea, select, [contenteditable]'));
-    let el = t, bg = '';
-    while (el && el.nodeType === 1) { const c = getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)/.test(c)) { bg = c; break; } el = el.parentElement; }
-    const m = bg.match(/\d+(\.\d+)?/g) || [];
-    const [r, g, b] = m.map(Number);
-    const warm = r > 180 && r - b > 120 && r - g > 60, dark = m.length && (0.299 * r + 0.587 * g + 0.114 * b) < 110;
-    dot.classList.toggle('is-light', !!(warm || dark));
   });
 }

@@ -170,7 +170,13 @@ const PAINT = {
 const app = $('#app'), stage = $('#stage'), cv = $('#cv');
 let ctx = cv.getContext('2d');
 const screens = ['loading', 'menu', 'levels', 'pause', 'result', 'eggs', 'letter', 'customize'];
-function show(id) { screens.forEach(s => { $('#' + s).hidden = s !== id; }); }
+function show(id) {
+  screens.forEach(s => { $('#' + s).hidden = s !== id; });
+  if (id) {
+    const panel = $('#' + id).querySelector('.panel');
+    if (panel) panel.scrollTop = 0;
+  }
+}
 const hud = $('#hud'), hint = $('#hint');
 
 function redTitleFrame(t, wink) {
@@ -201,10 +207,12 @@ document.documentElement.style.setProperty('--env', `url(${SPR.letter.toDataURL(
 let W = 480, scale = 1, RX = 120;
 const images = {};
 let portraitPts = [];
-let found = new Set(store.get('eggs', []));
-let unlocked = store.get('unlocked', 1);    // 1..3 levels, endless opens once level 1 is done
-let best = store.get('best', 0);
-let levelBest = store.get('levelBest', {}); // best score per finished level
+const eggs = store.get('eggs', []);
+const found = new Set(Array.isArray(eggs) ? eggs.filter(id => EGGS.some(egg => egg.id === id)) : []);
+let unlocked = clamp(Math.trunc(store.get('unlocked', 1)) || 1, 1, 3);
+let best = Math.max(0, Number(store.get('best', 0)) || 0);
+const savedScores = store.get('levelBest', {});
+const levelBest = savedScores && typeof savedScores === 'object' && !Array.isArray(savedScores) ? savedScores : {};
 
 const G = {
   state: 'loading', mode: 'level', level: 1, def: LEVELS[1], theme: 'grounds',
@@ -253,16 +261,26 @@ const sk = document.createElement('canvas');
 const skx = sk.getContext('2d', { willReadFrequently: true });
 let skOut = null, lumBuf = null, noise = null;
 
-function resize() {
+let wasPortrait, needsRender = true;
+function resize(newRun = false) {
   const r = app.getBoundingClientRect();
   const cs = getComputedStyle(app);
   const aw = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const ah = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const portrait = aw / ah < 1;
+  if (aw < 1 || ah < 1) return;
+  const setup = newRun === true || G.state === 'title' || G.state === 'loading';
+  if (!setup && portrait !== wasPortrait) pause();
+  wasPortrait = portrait;
   app.classList.toggle('portrait', portrait);
-  if (portrait) { W = 320; H = Math.round(clamp(W * ah / aw * .62, 270, 460)); }
-  else { H = 270; W = Math.round(clamp(H * aw / ah, 320, 600)); }
-  GROUND = H - 20;
+  // Resizing a running route must not move the floor, gates, or Red's hitbox.
+  if (setup) {
+    if (portrait) { W = 320; H = Math.round(clamp(W * ah / aw * .62, 270, 460)); }
+    else { H = 270; W = Math.round(clamp(H * aw / ah, 320, 600)); }
+    GROUND = H - 20;
+    RX = Math.round(W * .26);
+    sk.width = W; sk.height = H; skOut = null;
+  }
   const s = Math.min(aw / W, ah / H);
   stage.style.width = Math.floor(W * s) + 'px';
   stage.style.height = Math.floor(H * s) + 'px';
@@ -270,8 +288,7 @@ function resize() {
   cv.width = Math.round(W * s * dpr);
   cv.height = Math.round(H * s * dpr);
   scale = cv.width / W;
-  RX = Math.round(W * .26);
-  sk.width = W; sk.height = H; skOut = null;
+  needsRender = true;
 }
 window.addEventListener('resize', resize);
 
@@ -311,7 +328,7 @@ function konami(code) {
 
 // ---------------------------------------------------------------- menus
 function scramble(el) {
-  if (RM || el._scrambling) return;
+  if (RM || el._scrambling || !matchMedia('(hover: hover)').matches || el.classList.contains('menu-item')) return;
   const node = textNode(el);
   if (!node) return;
   const target = el.dataset.label || node.nodeValue;
@@ -380,6 +397,8 @@ function buildEggList() {
 }
 function toMenu() {
   G.state = 'title';
+  app.classList.remove('in-run');
+  resize();
   G.ents = []; G.parts = []; G.painted = false; G.theme = 'grounds';
   hud.hidden = true; hint.hidden = true;
   syncMenu();
@@ -394,7 +413,7 @@ document.addEventListener('click', e => {
   if (act === 'play') { buildLevelList(); show('levels'); focusFirst('#levels'); }
   else if (act === 'customize') wardrobe.open();
   else if (act === 'sound') { sfx.toggle(); syncMenu(); }
-  else if (act === 'eggs') { buildEggList(); show('eggs'); }
+  else if (act === 'eggs') { buildEggList(); show('eggs'); focusFirst('#eggs'); }
   else if (act === 'menu') toMenu();
   else if (act === 'resume') resume();
   else if (act === 'restart') startRun(G.mode === 'endless' ? 'endless' : G.level);
@@ -442,6 +461,8 @@ function shufflePosters() {
 }
 
 function startRun(which) {
+  app.classList.add('in-run');
+  resize(true);
   sfx.ensure();
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
   G.mode = which === 'endless' ? 'endless' : 'level';
@@ -468,8 +489,21 @@ function startRun(which) {
   hudCache = {};
 }
 
-function pause() { if (G.state !== 'play' && G.state !== 'ready') return; G.prevState = G.state; G.state = 'paused'; show('pause'); focusFirst('#pause'); }
-function resume() { if (G.state !== 'paused') return; G.state = G.prevState || 'play'; show(null); document.activeElement && document.activeElement.blur(); }
+function pause() {
+  if (G.state !== 'play' && G.state !== 'ready') return;
+  G.prevState = G.state; G.state = 'paused';
+  hint.hidden = hud.hidden = true;
+  show('pause'); focusFirst('#pause');
+}
+function resume() {
+  if (G.state !== 'paused') return;
+  G.state = G.prevState || 'play';
+  last = performance.now();
+  hud.hidden = false;
+  hint.hidden = G.state !== 'ready';
+  show(null);
+  document.activeElement?.blur();
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 // ---------------------------------------------------------------- spawning
@@ -585,6 +619,8 @@ function flap() {
   sfx.flap();
 }
 window.addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+  if (e.code === 'Space' && e.target.closest?.('button, a')) return;
   konami(e.code);
   const flapKey = e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW';
   if (flapKey && (G.state === 'play' || G.state === 'ready')) { e.preventDefault(); if (!e.repeat) flap(); return; }
@@ -596,7 +632,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyM') { sfx.toggle(); syncMenu(); toast('Sound ' + (sfx.on ? 'on' : 'off')); }
 });
 app.addEventListener('pointerdown', e => {
-  if (e.target.closest('button, a, .panel')) return;
+  if (e.button !== 0 || !e.isPrimary || e.target.closest('button, a, .panel')) return;
   if (G.state === 'play' || G.state === 'ready') { e.preventDefault(); flap(); }
   else if (G.state === 'title') titleClick(e);
 });
@@ -681,7 +717,7 @@ function update(dt) {
   G.parts = G.parts.filter(p => p.life > 0);
   if (G.shake > 0) G.shake -= dt;
 
-  if (G.state === 'title') { G.camX += 18 * dt; return; }
+  if (G.state === 'title') { if (!RM) G.camX += 18 * dt; return; }
   if (G.state === 'ready') { red.y = H * .42 + (RM ? 0 : Math.sin(G.t * 4) * 4); return; }
   if (G.state === 'complete') { G.camX += 20 * dt; tickEnts(dt, false); return; }
   if (G.state === 'finale') { updateFinale(dt); return; }
@@ -851,6 +887,7 @@ function showResult(title, eyebrow, stats, primary, onPrimary) {
   const rc = portrait.getContext('2d');
   rc.clearRect(0, 0, 64, 64);
   rc.drawImage((G.state === 'over' ? SPR.redSad : SPR.redHappy) || SPR.red, 0, 0, 64, 64);
+  hud.hidden = true;
   show('result');
   focusFirst('#result');
 }
@@ -883,6 +920,7 @@ function openLetter() {
   const env = $('#envelope');
   env.classList.remove('open');
   show('letter');
+  focusFirst('#letter');
   requestAnimationFrame(() => requestAnimationFrame(() => env.classList.add('open')));
 }
 $('#copyMail').addEventListener('click', e => {
@@ -1374,15 +1412,21 @@ function syncHud() {
 let last = performance.now(), acc = 0;
 const STEP = 1 / 120;
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000);
-  last = now;
-  if (G.state !== 'paused') {
-    acc += dt;
-    while (acc >= STEP) { update(STEP); acc -= STEP; }
-  } else acc = 0;
-  render();
-  syncHud();
   requestAnimationFrame(frame);
+  if (document.hidden) { last = now; return; }
+  if (G.state === 'paused') {
+    last = now; acc = 0;
+    if (needsRender) { render(); needsRender = false; }
+    return;
+  }
+  const idle = ['title', 'ready', 'over', 'complete', 'letter'].includes(G.state);
+  if (idle && !needsRender && now - last < 1000 / 30 - 1) return;
+  acc += clamp((now - last) / 1000, 0, .05);
+  last = now;
+  while (acc >= STEP) { update(STEP); acc -= STEP; }
+  render();
+  needsRender = false;
+  syncHud();
 }
 
 function thumb(img, w, h) {
@@ -1392,55 +1436,74 @@ function thumb(img, w, h) {
   x.drawImage(img, (iw - w / r) / 2, (ih - h / r) / 2, w / r, h / r, 0, 0, w, h);
   return c;
 }
-function loadWallPosters() {
-  WALL_POSTERS.forEach((wp, i) => {
-    const im = new Image();
-    im.onload = () => { try { images['wall' + i] = thumb(im, 160, 200); } catch (e) { images['wall' + i] = im; } };
-    im.src = wp.src;
-  });
+// Game-size crops only. The project viewer still uses the full-resolution files.
+function loadPosters() {
+  const sheet = new Image();
+  function originals() {
+    const load = (name, src, w, h) => {
+      const image = new Image();
+      image.onload = () => { images[name] = thumb(image, w, h); };
+      image.src = src;
+    };
+    WALL_POSTERS.forEach((wp, i) => load('wall' + i, wp.src, 160, 200));
+    for (let i = 0; i < 3; i++) load('poster' + i, ASSETS['poster' + i], 224, 312);
+  }
+  sheet.onerror = originals;
+  sheet.onload = () => {
+    if (sheet.naturalWidth !== 672 || sheet.naturalHeight !== 1112) return originals();
+    const crop = (name, x, y, w, h) => {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(sheet, x, y, w, h, 0, 0, w, h);
+      images[name] = c;
+    };
+    WALL_POSTERS.forEach((_, i) => crop('wall' + i, (i % 4) * 160, Math.floor(i / 4) * 200, 160, 200));
+    for (let i = 0; i < 3; i++) crop('poster' + i, i * 224, 800, 224, 312);
+  };
+  sheet.src = 'posters.webp';
 }
 
-// ---------------------------------------------------------------- boot
+// Only Red is needed to open the menu. Decoration can stream in during play.
 function loadAll() {
-  const keys = Object.keys(ASSETS);
-  let done = 0;
-  const bar = $('#loadBar');
-  const tick = () => { done++; bar.style.width = Math.round(done / (keys.length + 1) * 100) + '%'; };
-  const imgs = keys.map(k => new Promise(res => {
+  const redSheet = new Image();
+  const start = () => {
+    if (G.state !== 'loading') return;
+    $('#loadBar').style.width = '100%';
+    toMenu();
+    requestAnimationFrame(frame);
+  };
+  const fallback = setTimeout(start, 800);
+  redSheet.onload = () => {
+    clearTimeout(fallback);
+    try {
+      wardrobe.wear(redSheet);
+      if (!$('#customize').hidden) wardrobe.preview();
+    } finally { start(); }
+  };
+  redSheet.onerror = start;
+  $('#loadBar').style.width = '40%';
+  redSheet.src = ASSETS.redSheet;
+  buildPortrait();
+  loadPosters();
+  for (const key of ['portrait', 'vignette', 'despo']) {
     const im = new Image();
+    im.decoding = 'async';
     im.onload = () => {
-      images[k] = im;
-      if (k === 'redSheet') wardrobe.wear(im);
-      tick();
-      res();
+      images[key] = im;
+      if (key === 'portrait') buildPortrait();
+      else {
+        const width = key === 'despo' ? 140 : 200;
+        images[key] = thumb(im, width, Math.round(width * im.naturalHeight / im.naturalWidth));
+      }
     };
-    im.onerror = () => { images[k] = null; tick(); res(); };
-    im.src = ASSETS[k];
-  }));
-  const fonts = document.fonts && document.fonts.load
-    ? Promise.race([Promise.all([document.fonts.load('700 20px "Bricolage Grotesque"'), document.fonts.load('600 16px Figtree')]), new Promise(r => setTimeout(r, 2500))])
-    : Promise.resolve();
-  const minWait = new Promise(r => setTimeout(r, RM ? 300 : 1600));
-  return Promise.all([...imgs, fonts.then(tick, tick), minWait]);
+    im.src = ASSETS[key];
+  }
 }
 
 resize();
 shufflePosters();
 bindScramble(document);
 syncMenu();
-requestAnimationFrame(frame);
-loadAll().then(() => {
-  buildPortrait();
-  for (let i = 0; i < 3; i++) if (images['poster' + i]) { try { images['poster' + i] = thumb(images['poster' + i], 224, 312); } catch (e) { /* keep original */ } }
-  try {
-    if (images.vignette) images.vignette = thumb(images.vignette, 200, Math.round(200 * images.vignette.naturalHeight / images.vignette.naturalWidth));
-    if (images.despo) images.despo = thumb(images.despo, 140, Math.round(140 * images.despo.naturalHeight / images.despo.naturalWidth));
-  } catch (e) { /* keep originals */ }
-  loadWallPosters();
-  G.state = 'title';
-  toMenu();
-  // a little hello for anyone opening devtools
-  console.log('%c Red %c is on the way. Ideas start on paper.', 'background:#ff4a1c;color:#fbfbf9;font-weight:700;padding:2px 6px', 'color:#111');
-});
+loadAll();
 
 })();
