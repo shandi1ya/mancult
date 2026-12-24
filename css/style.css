@@ -191,6 +191,29 @@ p { margin: 0; text-wrap: pretty; }
 .messenger { position: relative; width: clamp(120px, 14vw, 170px); display: flex; flex-direction: column; align-items: center; }
 .messenger__bird { position: relative; display: block; width: 100%; transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
 .messenger__bird img { width: 100%; image-rendering: pixelated; }
+.messenger__bird--lost { width: 120px; }
+/* Show only the eyes from the fifth game frame. Keep the portrait and glasses still. */
+@media (prefers-reduced-motion: no-preference) {
+  .messenger__bird--lost { animation: hop 1.4s ease-in-out infinite; }
+  .messenger__bird::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url("../images/red-sprites.png") right top / 500% 100% no-repeat;
+    image-rendering: pixelated;
+    clip-path: polygon(26.5% 28%, 73.5% 28%, 73.5% 51%, 56% 51%,
+                       56% 28%, 44% 28%, 44% 51%, 26.5% 51%);
+    opacity: 0;
+    animation: red-blink 3.8s step-end infinite;
+  }
+  .contact.is-sending .messenger__bird::after { display: none; }
+}
+/* Match the game's blink from 2.30 to 2.42 seconds. */
+@keyframes red-blink {
+  0%, 63.68%, 100% { opacity: 0; }
+  60.53% { opacity: 1; }
+}
 .messenger__perch { width: 130%; height: 10px; margin-top: -4px; border-radius: 999px; background: var(--text); }
 .messenger__letter { position: absolute; left: -26%; bottom: 22%; width: 46%; aspect-ratio: 3 / 2; background: #fff; border: 3px solid var(--text); opacity: 0; transform: translateX(-20px) rotate(-12deg); transition: opacity .25s, transform .35s; }
 .messenger__letter::after { content: ""; position: absolute; inset: 0 0 35% 0; border-bottom: 3px solid var(--text); clip-path: polygon(0 0, 50% 100%, 100% 0); background: var(--text); opacity: .9; }
