@@ -40,16 +40,24 @@ if (nav) {
   nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
   onScroll();
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const link = nav.querySelector('[data-sec="' + entry.target.id + '"]');
-        link.classList.toggle('is-active', entry.isIntersecting);
-      }
-    }, { rootMargin: '-34% 0px -55% 0px' });
-    nav.querySelectorAll('[data-sec]').forEach(link => {
-      const section = document.getElementById(link.dataset.sec);
-      if (section) observer.observe(section);
-    });
+    const links = [...nav.querySelectorAll('[data-sec]')];
+    const sections = links.map(link => document.getElementById(link.dataset.sec)).filter(Boolean);
+    let observer;
+    const watchSections = () => {
+      observer?.disconnect();
+      const mid = Math.round(innerHeight * .4);
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          const link = links.find(item => item.dataset.sec === entry.target.id);
+          link.classList.toggle('is-active', entry.isIntersecting);
+        }
+      }, {rootMargin: '-' + mid + 'px 0px -' + Math.max(0, innerHeight - mid - 1) + 'px 0px'});
+      sections.forEach(section => observer.observe(section));
+    };
+    if (sections.length) {
+      watchSections();
+      addEventListener('resize', watchSections);
+    }
   }
 }
 
@@ -349,7 +357,7 @@ if (cards.length && 'ResizeObserver' in window) {
   };
   const measure = () => {
     stacked = !motion.matches && innerWidth > 760 &&
-      cards.every(card => card.offsetHeight + (84 + Number(card.style.getPropertyValue('--i')) * 16) + 8 <= innerHeight);
+      cards.every(card => card.offsetHeight + parseFloat(getComputedStyle(card).scrollMarginTop) + 8 <= innerHeight);
     stack.classList.toggle('is-stacked', stacked);
     if (stacked) update();
     else cards.forEach(card => card.style.removeProperty('--covered'));
@@ -371,7 +379,7 @@ if (!motion.matches && matchMedia('(hover: hover) and (pointer: fine) and (force
   document.body.appendChild(dot);
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
-    document.documentElement.classList.add('has-cursor');
+    if (!dot.classList.contains('is-on')) document.documentElement.classList.add('has-cursor');
     dot.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
     dot.classList.add('is-on');
   }, { passive: true });

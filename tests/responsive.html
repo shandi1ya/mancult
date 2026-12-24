@@ -41,7 +41,7 @@ function fit() {
   el('preview').style.height = height * scale + 'px';
 }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 async function load() {
   fit();
   await new Promise(resolve => {
@@ -67,10 +67,12 @@ function check() {
   if (d.documentElement.scrollWidth > width + 1) issue('horizontal scroll');
   if (w.innerWidth !== Number(frame.width) || w.innerHeight !== Number(frame.height)) issue('viewport size');
   const fits = (selector, both = false) => {
+    // Opening a modal can remove the page scrollbar. Measure each surface as displayed.
+    const available = d.documentElement.clientWidth;
     for (const node of d.querySelectorAll(selector)) {
       const rect = node.getBoundingClientRect();
       if (!rect.width || !rect.height) continue;
-      if (rect.left < -1 || rect.right > width+1 || (both && (rect.top < -1 || rect.bottom > w.innerHeight+1)) ||
+      if (rect.left < -1 || rect.right > available+1 || (both && (rect.top < -1 || rect.bottom > w.innerHeight+1)) ||
           (node.clientWidth && node.scrollWidth > node.clientWidth+2)) {
         issue(node.id || node.classList[0] || node.tagName);
       }
@@ -106,8 +108,14 @@ function check() {
       first.click();
       if (!$('dialog[open]')) issue('viewer');
       else {
-        fits('.lightbox button', true);
+        const checkViewer = () => {
+          const dialog = $('dialog[open]');
+          fits('.lightbox button, .lightbox__stage img', true);
+          if (dialog.scrollWidth > dialog.clientWidth + 1) issue('viewer overflow');
+        };
+        checkViewer();
         $('.lightbox__controls button:last-child').click();
+        checkViewer();
         if (!$('.lightbox [role="status"]').textContent.startsWith('2 /')) issue('viewer next');
         $('.lightbox__bar button').click();
       }
