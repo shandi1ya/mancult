@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extras.css">
 </head>
 <body>
   <div id="app">
@@ -61,6 +62,7 @@
         <h1>Red's Delivery Run</h1>
         <nav class="menu-list">
           <button type="button" class="menu-item scramble" data-act="play">Play</button>
+          <button type="button" class="menu-item" data-act="collection">Collection<small id="stampCount">0/4</small></button>
           <button type="button" class="menu-item scramble" data-act="sound" id="soundBtn">Sound: on</button>
           <button type="button" class="menu-item scramble" data-act="eggs" id="eggsBtn" hidden>Eggs found 0/8</button>
         </nav>
@@ -71,6 +73,19 @@
             <a class="promo-cta" href="../index.html"><span class="scramble">See the portfolio</span></a>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section class="screen dim" id="collection" aria-labelledby="collectionTitle" hidden>
+      <div class="panel wide collection-panel">
+        <div class="album-head"><div><p class="eyebrow" id="lookTotal"></p><h2 id="collectionTitle">Red’s collection</h2></div>
+          <button class="chip" type="button" data-act="menu">Done</button></div>
+        <p class="album-caption">Deliver mail or open a project and collect its stamp. Two stamps unlock a secret route. All four unlock another.</p>
+        <div id="stampAlbum"></div>
+        <div class="wardrobe">
+          <div class="fitting"><canvas width="64" height="64" id="outfitModel" aria-label="Red in the selected outfit"></canvas><b id="lookName"></b></div>
+          <div id="lookOptions"></div>
+        </div>
       </div>
     </section>
 
@@ -99,12 +114,17 @@
     <!-- Result -->
     <section id="result" class="screen dim" hidden>
       <div class="panel center">
+        <canvas id="resultRed" width="64" height="64" aria-hidden="true"></canvas>
         <p class="eyebrow" id="resultEyebrow"></p>
         <h2 id="resultTitle"></h2>
         <dl id="resultStats" class="stats"></dl>
         <div class="row">
           <button type="button" class="chip primary" id="resultPrimary"></button>
           <button type="button" class="chip" data-act="menu">Menu</button>
+        </div>
+        <div class="row score-actions">
+          <button type="button" data-save-score>Save scorecard ↓</button>
+          <button type="button" id="shareScore" hidden>Share ↗</button>
         </div>
         <a class="result-promo" href="../index.html">See the work behind the game &rarr;</a>
       </div>
@@ -137,6 +157,7 @@
           <div class="row">
             <button type="button" class="chip" data-act="menu">Menu</button>
             <a class="chip" href="../index.html">Back to portfolio</a>
+            <button type="button" class="chip" data-save-score>Save scorecard ↓</button>
           </div>
         </article>
       </div>
@@ -146,6 +167,8 @@
   </div>
   <div id="cursor" aria-hidden="true"></div>
 
-  <script src="game.js?v=839241b0"></script>
+  <script src="../js/red-art.js"></script>
+  <script src="extras.js"></script>
+  <script src="game.js?v=red-collection"></script>
 </body>
 </html>

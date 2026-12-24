@@ -36,6 +36,8 @@ const LEVELS = [
   { name: 'Desportivos Grounds', theme: 'grounds', slots: 16, speed: 95,  gap: 112, spacing: 205, flyer: 'ball',   flyerChance: .35, seed: 2601 },
   { name: 'LNMIIT Campus',       theme: 'campus',  slots: 20, speed: 108, gap: 102, spacing: 195, flyer: 'pigeon', flyerChance: .45, seed: 2602 },
   { name: 'Campus at Dusk',      theme: 'dusk',    slots: 22, speed: 120, gap: 94,  spacing: 185, flyer: 'kite',   flyerChance: .55, seed: 2603 },
+  { name: 'Paint Shift',    theme: 'campus', slots: 12, speed: 103, gap: 112, spacing: 199, flyer: 'pigeon', flyerChance: .27, seed: 2604 },
+  { name: 'Midnight Press', theme: 'dusk',   slots: 14, speed: 116, gap: 104, spacing: 190, flyer: 'kite', flyerChance: .4, seed: 2605 },
 ];
 
 const EGGS = [
@@ -167,22 +169,10 @@ const PAINT = {
 // ---------------------------------------------------------------- dom
 const app = $('#app'), stage = $('#stage'), cv = $('#cv');
 let ctx = cv.getContext('2d');
-const screens = ['loading', 'menu', 'levels', 'pause', 'result', 'eggs', 'letter'];
+const screens = ['loading', 'menu', 'levels', 'pause', 'result', 'eggs', 'letter', 'collection'];
 function show(id) { screens.forEach(s => { $('#' + s).hidden = s !== id; }); }
 const hud = $('#hud'), hint = $('#hint');
 
-// The atlas is one row of five 64px cells. Keep the original logical size,
-// collision box, mail position, and title click target independent of the art.
-function installRed(sheet) {
-  const side = 64;
-  if (sheet.naturalWidth !== 5 * side || sheet.naturalHeight !== side) return;
-  ['red', 'redGlide', 'redUp', 'redWink', 'redBlink'].forEach((name, i) => {
-    const c = document.createElement('canvas');
-    c.width = c.height = side;
-    c.getContext('2d').drawImage(sheet, i * side, 0, side, side, 0, 0, side, side);
-    SPR[name] = c;
-  });
-}
 function redTitleFrame(t, wink) {
   if (wink > 0) return SPR.redWink;
   if (RM) return SPR.red;
@@ -227,6 +217,7 @@ const G = {
   title: { clicks: 0, lastClick: 0, wink: 0 }, finale: null, endless: { vignette: false },
 };
 const red = { y: 120, vy: 0, flapT: 0 };
+const wardrobe = window.makeRedCollection({ $, SPR, G, show, focusFirst, toast, store, levelBest, getBest: () => best });
 
 // ---------------------------------------------------------------- audio
 const sfx = (() => {
@@ -351,6 +342,7 @@ function setLabel(el, text) {
   if (n) n.nodeValue = text; else el.prepend(text);
 }
 function syncMenu() {
+  wardrobe.sync();
   setLabel($('#soundBtn'), 'Sound: ' + (sfx.on ? 'on' : 'off'));
   const eb = $('#eggsBtn');
   eb.hidden = found.size === 0;
@@ -371,6 +363,11 @@ function buildLevelList() {
   };
   for (let i = 1; i <= 3; i++) add(LEVELS[i].name, `${LEVELS[i].slots} gates`, 'L' + i, i <= unlocked, () => startRun(i));
   add('Endless', best ? `Best ${best}` : 'No best yet', '∞', unlocked >= 2, () => startRun('endless'));
+  for (const [id, need] of [[4, 2], [5, 4]]) {
+    const ready = wardrobe.count() >= need;
+    add(ready ? LEVELS[id].name : 'Secret route', 'Bonus', '★', ready, () => startRun(id));
+    if (!ready) list.lastElementChild.querySelector('small').textContent = need + ' stamps';
+  }
   bindScramble(list);
 }
 function buildEggList() {
@@ -400,6 +397,7 @@ document.addEventListener('click', e => {
   sfx.ensure();
   const act = el.dataset.act;
   if (act === 'play') { buildLevelList(); show('levels'); focusFirst('#levels'); }
+  else if (act === 'collection') wardrobe.open();
   else if (act === 'sound') { sfx.toggle(); syncMenu(); }
   else if (act === 'eggs') { buildEggList(); show('eggs'); }
   else if (act === 'menu') toMenu();
@@ -426,6 +424,13 @@ function buildPlan(def, seed) {
     if (Math.random() < .4) plan.special[6 + Math.floor(Math.random() * 2)] = 'octo';
   }
   if (G.level === 3 && Math.random() < .25) plan.special[5 + Math.floor(Math.random() * 10)] = 'octo';
+  if (G.level === 4) {
+    for (const i of [1, 5, 9]) plan.special[i] = 'octo';
+  }
+  if (G.level === 5) {
+    [2, 6, 10].forEach((slot,i) => { plan.special[slot] = 'poster' + i; });
+    plan.special[8] = 'portrait';
+  }
   // keep merch out of special slots
   Object.keys(plan.special).forEach(s => { if (plan.power[s]) { plan.power[+s + 1] = plan.power[s]; delete plan.power[s]; } });
   return plan;
@@ -591,7 +596,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (G.state === 'play' || G.state === 'ready') pause();
     else if (G.state === 'paused') resume();
-    else if (['levels', 'eggs'].some(id => !$('#' + id).hidden)) toMenu();
+    else if (['levels', 'eggs', 'collection'].some(id => !$('#' + id).hidden)) toMenu();
   }
   if (e.code === 'KeyM') { sfx.toggle(); syncMenu(); toast('Sound ' + (sfx.on ? 'on' : 'off')); }
 });
@@ -604,7 +609,10 @@ function toLogical(e) {
   const r = cv.getBoundingClientRect();
   return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
 }
-function titlePos() { return { x: app.classList.contains('portrait') ? W / 2 - 22 : W * .3 - 22, y: H * .36 }; }
+function titlePos() {
+  const portrait = app.classList.contains('portrait');
+  return { x: portrait ? W / 2 - 22 : W * .3 - 22, y: H * (portrait ? .20 : .36) };
+}
 function titleClick(e) {
   const p = toLogical(e), tp = titlePos(), T = G.title;
   const bob = RM ? 0 : Math.sin(G.t * 3) * 3;
@@ -656,6 +664,7 @@ function deliver(m) {
   m.got = true; m.done = true;
   burst(m.x + 8, GROUND - 32, 16, [ACCENT, INK, BG]);
   sfx.deliver();
+  wardrobe.earn();
 }
 
 function applyPower(kind) {
@@ -815,12 +824,12 @@ function levelComplete() {
   sfx.deliver();
   levelBest[G.level] = Math.max(levelBest[G.level] || 0, G.score);
   store.set('levelBest', levelBest);
-  unlocked = Math.max(unlocked, Math.min(3, G.level + 1));
+  if (G.level < 3) unlocked = Math.max(unlocked, G.level + 1);
   if (G.level === 1) unlocked = Math.max(unlocked, 2);
   store.set('unlocked', unlocked);
   setTimeout(() => {
-    showResult(`Level ${G.level} complete`, G.def.name, [['Delivered', G.delivered], ['Lives bonus', bonus], ['Score', G.score]],
-      G.level < 3 ? 'Next level' : 'Play again', () => startRun(G.level < 3 ? G.level + 1 : 3));
+    showResult(G.level > 3 ? 'Bonus route complete' : `Level ${G.level} complete`, G.def.name, [['Delivered', G.delivered], ['Lives bonus', bonus], ['Score', G.score]],
+      G.level < 3 ? 'Next level' : 'Play again', () => startRun(G.level < 3 ? G.level + 1 : G.level));
   }, 900);
 }
 
@@ -844,6 +853,10 @@ function showResult(title, eyebrow, stats, primary, onPrimary) {
   const btn = $('#resultPrimary');
   btn.textContent = primary;
   btn.onclick = onPrimary;
+  const portrait = $('#resultRed');
+  const rc = portrait.getContext('2d');
+  rc.clearRect(0, 0, 64, 64);
+  rc.drawImage((G.state === 'over' ? SPR.redSad : SPR.redHappy) || SPR.red, 0, 0, 64, 64);
   show('result');
   focusFirst('#result');
 }
@@ -886,7 +899,11 @@ $('#copyMail').addEventListener('click', e => {
 });
 
 // ---------------------------------------------------------------- drawing
-function pal() { const t = THEMES[G.theme]; return G.painted ? { ...t, ...PAINT, stars: t.stars } : t; }
+function pal() {
+  const t = THEMES[G.theme];
+  const p = G.painted || (G.level === 4 && G.state !== 'title') ? { ...t, ...PAINT, stars: t.stars } : t;
+  return wardrobe.palette(p, THEMES.campus);
+}
 function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 function boxed(x, y, w, h, fill, line, lw = 2) { rect(x, y, w, h, line); rect(x + lw, y + lw, w - lw * 2, h - lw * 2, fill); }
 function spr(img, x, y, s = 1) { ctx.drawImage(img, Math.round(x), Math.round(y), img.width * s, img.height * s); }
@@ -1265,6 +1282,7 @@ function render() {
 
   const p = pal();
   drawBackground(p);
+  wardrobe.weather(ctx, W, GROUND, RM);
 
   if (G.state === 'title' || G.state === 'loading') {
     const tp = titlePos(), T = G.title;
@@ -1288,7 +1306,9 @@ function render() {
     ctx.globalAlpha = 1;
     if (visible) {
       const tilt = G.state === 'play' ? clamp(red.vy / 700, -.35, .45) : 0;
-      drawRed(RX, red.y, RED_SCALE, redFlightFrame(red.flapT), tilt);
+      const reaction = G.state === 'over' ? SPR.redSad :
+        (G.state === 'complete' || G.state === 'letter') ? SPR.redHappy : null;
+      drawRed(RX, red.y, RED_SCALE, reaction || redFlightFrame(red.flapT), tilt);
     }
     if (G.shield) { ctx.strokeStyle = ACCENT; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(RX + 11, red.y + 11, 16, 0, Math.PI * 2); ctx.stroke(); }
     // letters Red is carrying dangle below
@@ -1396,7 +1416,7 @@ function loadAll() {
     const im = new Image();
     im.onload = () => {
       images[k] = im;
-      if (k === 'redSheet') installRed(im);
+      if (k === 'redSheet') wardrobe.wear(im);
       tick();
       res();
     };
@@ -1425,6 +1445,7 @@ loadAll().then(() => {
   loadWallPosters();
   G.state = 'title';
   toMenu();
+  if (location.hash === '#collection') wardrobe.open();
   // a little hello for anyone opening devtools
   console.log('%c Red %c is on the way. Ideas start on paper.', 'background:#ff4a1c;color:#fbfbf9;font-weight:700;padding:2px 6px', 'color:#111');
 });
