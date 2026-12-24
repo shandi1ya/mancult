@@ -7,6 +7,8 @@
   <title>Red's Delivery Run</title>
   <meta name="description" content="Fly Red, the owl messenger, across campus and deliver the mail.">
   <meta name="theme-color" content="#fbfbf9">
+  <link rel="icon" type="image/webp" href="../images/red.webp?v=c874849d">
+  <link rel="preload" as="image" href="../images/red-sprites.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
@@ -40,7 +42,7 @@
     <!-- Loading -->
     <section id="loading" class="screen solid">
       <div class="load-inner">
-        <canvas id="loadRed" width="11" height="11" aria-hidden="true"></canvas>
+        <img id="loadRed" src="../images/red.webp?v=c874849d" width="88" height="88" alt="">
         <p class="eyebrow">Red is packing the mail</p>
         <div class="load-bar"><i id="loadBar"></i></div>
       </div>
@@ -144,6 +146,6 @@
   </div>
   <div id="cursor" aria-hidden="true"></div>
 
-  <script src="game.js"></script>
+  <script src="game.js?v=839241b0"></script>
 </body>
 </html>

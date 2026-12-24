@@ -6,6 +6,7 @@
 // ---------------------------------------------------------------- config
 const IMG = '../images/';
 const ASSETS = {
+  redSheet: IMG + 'red-sprites.png',
   despo:      IMG + 'group-3-3x-mu99zchq-7psx.webp',
   vignette:   IMG + 'vig-mascot.webp',
   portrait:   IMG + 'portrait-bitmap-hd.png',
@@ -74,6 +75,7 @@ const store = {
 // ---------------------------------------------------------------- sprites
 const INK = '#111111', BG = '#fbfbf9', SAND = '#f0efeb', ACCENT = '#ff4a1c', ACCENT_INK = '#c8330c';
 
+// Last resort if neither the sprite sheet nor the loading image is available.
 const RED_ROWS = [
   'a.........a',
   'ab.......ba',
@@ -169,7 +171,39 @@ const screens = ['loading', 'menu', 'levels', 'pause', 'result', 'eggs', 'letter
 function show(id) { screens.forEach(s => { $('#' + s).hidden = s !== id; }); }
 const hud = $('#hud'), hint = $('#hint');
 
-$('#loadRed').getContext('2d').drawImage(SPR.red, 0, 0);
+// The atlas is one row of five 64px cells. Keep the original logical size,
+// collision box, mail position, and title click target independent of the art.
+function installRed(sheet) {
+  const side = 64;
+  if (sheet.naturalWidth !== 5 * side || sheet.naturalHeight !== side) return;
+  ['red', 'redGlide', 'redUp', 'redWink', 'redBlink'].forEach((name, i) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = side;
+    c.getContext('2d').drawImage(sheet, i * side, 0, side, side, 0, 0, side, side);
+    SPR[name] = c;
+  });
+}
+function redTitleFrame(t, wink) {
+  if (wink > 0) return SPR.redWink;
+  if (RM) return SPR.red;
+  const phase = t % 3.8;
+  if (phase < .09 || (phase >= .25 && phase < .34)) return SPR.redGlide || SPR.red;
+  if (phase < .25) return SPR.redUp;
+  if (phase > 2.3 && phase < 2.42) return SPR.redBlink || SPR.red;
+  return SPR.red;
+}
+function redFlightFrame(flapT) {
+  if (flapT > .06) return SPR.redUp;
+  if (flapT > 0) return SPR.redGlide || SPR.red;
+  return SPR.red;
+}
+// The loader uses the portfolio artwork, even before the animated frames arrive.
+const cover = $('#loadRed');
+function useCover() {
+  if (!SPR.redGlide && cover.naturalWidth) SPR.red = SPR.redUp = SPR.redWink = cover;
+}
+if (cover.complete) useCover();
+else cover.addEventListener('load', useCover, { once: true });
 document.documentElement.style.setProperty('--heart', `url(${SPR.heart.toDataURL()})`);
 document.documentElement.style.setProperty('--env', `url(${SPR.letter.toDataURL()})`);
 
@@ -1207,6 +1241,8 @@ function drawRed(x, y, s, frame, tilt) {
   ctx.save();
   ctx.translate(Math.round(x + 5.5 * s), Math.round(y + 5.5 * s));
   if (tilt) ctx.rotate(tilt);
+  // Filter only while shrinking, to retain both the clear lenses and their bridge.
+  ctx.imageSmoothingEnabled = 11 * s * scale < (frame.naturalWidth || frame.width);
   ctx.drawImage(frame, -5.5 * s, -5.5 * s, 11 * s, 11 * s);
   ctx.restore();
 }
@@ -1235,8 +1271,10 @@ function render() {
     const bob = RM ? 0 : Math.sin(G.t * 3) * 3;
     const sq = T.squish > 0 ? 2 : 0;
     rect(tp.x + 6, GROUND - 2, 32, 2, p.standDark);
-    const frame = T.wink > 0 ? SPR.redWink : (Math.floor(G.t * 2) % 6 === 0 && !RM ? SPR.redUp : SPR.red);
+    const frame = redTitleFrame(G.t, T.wink);
+    ctx.imageSmoothingEnabled = (44 - sq * 2) * scale < (frame.naturalWidth || frame.width);
     ctx.drawImage(frame, Math.round(tp.x - sq), Math.round(tp.y + bob + sq * 2), 44 + sq * 2, 44 - sq * 2);
+    ctx.imageSmoothingEnabled = false;
     if (T.wink > 0) { font(16); ctx.fillStyle = INK; ctx.fillText(';)', tp.x + 48, tp.y + bob + 6); }
   } else {
     const back = [], front = [];
@@ -1250,7 +1288,7 @@ function render() {
     ctx.globalAlpha = 1;
     if (visible) {
       const tilt = G.state === 'play' ? clamp(red.vy / 700, -.35, .45) : 0;
-      drawRed(RX, red.y, RED_SCALE, red.flapT > 0 ? SPR.redUp : SPR.red, tilt);
+      drawRed(RX, red.y, RED_SCALE, redFlightFrame(red.flapT), tilt);
     }
     if (G.shield) { ctx.strokeStyle = ACCENT; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(RX + 11, red.y + 11, 16, 0, Math.PI * 2); ctx.stroke(); }
     // letters Red is carrying dangle below
@@ -1356,7 +1394,12 @@ function loadAll() {
   const tick = () => { done++; bar.style.width = Math.round(done / (keys.length + 1) * 100) + '%'; };
   const imgs = keys.map(k => new Promise(res => {
     const im = new Image();
-    im.onload = () => { images[k] = im; tick(); res(); };
+    im.onload = () => {
+      images[k] = im;
+      if (k === 'redSheet') installRed(im);
+      tick();
+      res();
+    };
     im.onerror = () => { images[k] = null; tick(); res(); };
     im.src = ASSETS[k];
   }));
