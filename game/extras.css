@@ -2,45 +2,31 @@
 #app {touch-action:auto;}
 .panel {touch-action:pan-y;overscroll-behavior:contain;}
 .panel > * {flex-shrink:0;}
-.album-head {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;}
-.album-head h2{margin-top:5px;}
-.collection-panel {gap:14px;scrollbar-width:thin;}
-.album-caption {margin:0;font-size:14px;line-height:1.4;}
-#stampAlbum {display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
-.stamp {min-width:0;padding:8px 0 6px;border:2px dashed #181818;color:#151515;font:700 clamp(10px,2.3vw,13px) var(--ui);text-align:center;text-decoration:none;filter:grayscale(1);background:#eae9e4;}
-.stamp.collected {filter:none;border-style:solid;background:#ffcc50;}
-.stamp:nth-child(1).collected {background:#dfcdff;}
-.stamp:nth-child(3).collected {background:#9ecaff;}
-.stamp:nth-child(4).collected {background:#ffb291;}
-.stamp:hover {transform:translateY(-2px);filter:none;}
-.stamp canvas {width:clamp(32px,11vw,56px);display:block;margin:0 auto 5px;}
+.customize-head {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;}
+.customize-head h2{margin-top:5px;}
+.customize-panel {gap:14px;scrollbar-width:thin;}
 .wardrobe{display:grid;grid-template-columns:128px 1fr;gap:18px;width:100%;align-items:start;}
 .fitting {background:var(--sand);display:grid;gap:8px;justify-items:center;padding:12px 6px;font:700 16px var(--display);text-align:center;position:sticky;top:0;}
 #outfitModel {width:100%;max-width:110px;}
-.fitting canvas,.stamp canvas,#resultRed {image-rendering:pixelated;}
+.fitting canvas,#resultRed {image-rendering:pixelated;}
 #lookOptions {min-width:0;}
 #lookOptions fieldset {padding:0;margin:0 0 10px;border:0;min-width:0;}
 #lookOptions legend {padding:0;margin-bottom:5px;font:700 15px var(--display);}
 #lookOptions button {margin:0 4px 4px 0;border:1.5px solid #111;padding:6px 9px;background:white;min-height:34px;font:700 13px var(--ui);color:#111;vertical-align:top;}
 #lookOptions button[aria-pressed=true]{background:#151515;color:white;}
-#lookOptions button:disabled {background:var(--sand);border:1px dashed #999;color:#585752;}
-#lookOptions button small {display:block;font:500 11px var(--ui);}
-#lookOptions button:enabled:hover{background:var(--accent);color:#111;}
+#lookOptions button:hover{background:var(--accent);color:#111;}
 .score-actions button {font:700 15px var(--ui);text-decoration:underline;padding:4px;background:none;color:var(--ink);border:0;}
-#collection[hidden]{display:none;}
+#customize[hidden]{display:none;}
 #levels .menu-item {white-space:normal;text-align:left;font-size:clamp(17px,3.8vw,22px);}
 #levels .menu-item small {margin-left:auto;white-space:nowrap;}
 #levels .menu-item .num{margin:0;min-width:18px;}
-#menu .menu-item small{margin-left:auto;}
 body:has(#letter:not([hidden])) #letter {overflow-y:auto;align-items:safe center;touch-action:pan-y;}
 #letter .paper {gap:8px;margin:0;padding:18px;}
 @media(max-width:540px) {
-  .collection-panel{padding:15px;gap:11px;}
+  .customize-panel{padding:15px;gap:11px;}
   .wardrobe{grid-template-columns:78px 1fr;gap:10px;}
   .fitting {font-size:13px;}
   #lookOptions button {font-size:12px;padding:6px;}
-  #stampAlbum{gap:4px;}
-  .stamp {font-size:10px;overflow-wrap:anywhere;}
   #app.portrait #menu .panel{padding:17px;gap:8px;}
   #app.portrait #menu .promo {gap:2px;padding:8px 12px;}
   #app.portrait #menu .promo-title{display:none;}

@@ -5,7 +5,7 @@
   const A=window.RedArt;
   if(!bird || !A) return;
   const contact=bird.closest('.contact'), wrap=bird.parentElement;
-  const look=bird.dataset.look || 'classic', project=A.stamps.includes(look);
+  const look=bird.dataset.look || 'classic';
   const rm=matchMedia('(prefers-reduced-motion: reduce)');
   const base=bird.querySelector('img'), say=wrap.querySelector('.messenger__say');
   const canvas=document.createElement('canvas');
@@ -47,7 +47,7 @@
       A.paint(pen,{base,look,face,lift,x,y});
       bird.classList.toggle('red-rest',snooze);
       bird.classList.toggle('red-morning',!night && hour<12 && !snooze);
-      if(say && hover() && !fly()) say.textContent=face==='angry'?'Hey, easy!':project?'Open sketchbook':'Play my game';
+      if(say && hover() && !fly()) say.textContent=face==='angry'?'Hey, easy!':'Play my game';
     }
     clearTimeout(clock);
     if (!calm || action) {
@@ -140,17 +140,16 @@
   bird.addEventListener('lostpointercapture',()=>{if(drag)home();});
   bird.addEventListener('click',e=>{
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
-    if(!project && !e.detail)return;
+    if(!e.detail)return;
     e.preventDefault();
     if(Date.now()<blockUntil)return;
-    const open=()=>{timer=null;if(project)window.RedBook?.open(look);else location.assign(bird.href);};
+    const open=()=>{timer=null;location.assign(bird.href);};
     if(timer || e.detail>=2){
       clearTimeout(timer);timer=null;
       react('angry',870);
       if(!rm.matches)canvas.animate([{translate:'0'},{translate:'-6% 0'},{translate:'6% 0'},{translate:'-4% 0'},{translate:'0'}],{duration:310,iterations:2});
       return;
     }
-    if(!e.detail){open();return;}
     react('wink',270);
     timer=setTimeout(open,310);
   });

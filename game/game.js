@@ -169,7 +169,7 @@ const PAINT = {
 // ---------------------------------------------------------------- dom
 const app = $('#app'), stage = $('#stage'), cv = $('#cv');
 let ctx = cv.getContext('2d');
-const screens = ['loading', 'menu', 'levels', 'pause', 'result', 'eggs', 'letter', 'collection'];
+const screens = ['loading', 'menu', 'levels', 'pause', 'result', 'eggs', 'letter', 'customize'];
 function show(id) { screens.forEach(s => { $('#' + s).hidden = s !== id; }); }
 const hud = $('#hud'), hint = $('#hint');
 
@@ -217,7 +217,7 @@ const G = {
   title: { clicks: 0, lastClick: 0, wink: 0 }, finale: null, endless: { vignette: false },
 };
 const red = { y: 120, vy: 0, flapT: 0 };
-const wardrobe = window.makeRedCollection({ $, SPR, G, show, focusFirst, toast, store, levelBest, getBest: () => best });
+const wardrobe = window.makeRedWardrobe({ $, SPR, G, show, focusFirst, store, levelBest, getBest: () => best });
 
 // ---------------------------------------------------------------- audio
 const sfx = (() => {
@@ -342,7 +342,6 @@ function setLabel(el, text) {
   if (n) n.nodeValue = text; else el.prepend(text);
 }
 function syncMenu() {
-  wardrobe.sync();
   setLabel($('#soundBtn'), 'Sound: ' + (sfx.on ? 'on' : 'off'));
   const eb = $('#eggsBtn');
   eb.hidden = found.size === 0;
@@ -363,11 +362,7 @@ function buildLevelList() {
   };
   for (let i = 1; i <= 3; i++) add(LEVELS[i].name, `${LEVELS[i].slots} gates`, 'L' + i, i <= unlocked, () => startRun(i));
   add('Endless', best ? `Best ${best}` : 'No best yet', '∞', unlocked >= 2, () => startRun('endless'));
-  for (const [id, need] of [[4, 2], [5, 4]]) {
-    const ready = wardrobe.count() >= need;
-    add(ready ? LEVELS[id].name : 'Secret route', 'Bonus', '★', ready, () => startRun(id));
-    if (!ready) list.lastElementChild.querySelector('small').textContent = need + ' stamps';
-  }
+  for (const id of [4, 5]) add(LEVELS[id].name, 'Bonus', '★', true, () => startRun(id));
   bindScramble(list);
 }
 function buildEggList() {
@@ -397,7 +392,7 @@ document.addEventListener('click', e => {
   sfx.ensure();
   const act = el.dataset.act;
   if (act === 'play') { buildLevelList(); show('levels'); focusFirst('#levels'); }
-  else if (act === 'collection') wardrobe.open();
+  else if (act === 'customize') wardrobe.open();
   else if (act === 'sound') { sfx.toggle(); syncMenu(); }
   else if (act === 'eggs') { buildEggList(); show('eggs'); }
   else if (act === 'menu') toMenu();
@@ -596,7 +591,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (G.state === 'play' || G.state === 'ready') pause();
     else if (G.state === 'paused') resume();
-    else if (['levels', 'eggs', 'collection'].some(id => !$('#' + id).hidden)) toMenu();
+    else if (['levels', 'eggs', 'customize'].some(id => !$('#' + id).hidden)) toMenu();
   }
   if (e.code === 'KeyM') { sfx.toggle(); syncMenu(); toast('Sound ' + (sfx.on ? 'on' : 'off')); }
 });
@@ -664,7 +659,6 @@ function deliver(m) {
   m.got = true; m.done = true;
   burst(m.x + 8, GROUND - 32, 16, [ACCENT, INK, BG]);
   sfx.deliver();
-  wardrobe.earn();
 }
 
 function applyPower(kind) {
@@ -1445,7 +1439,6 @@ loadAll().then(() => {
   loadWallPosters();
   G.state = 'title';
   toMenu();
-  if (location.hash === '#collection') wardrobe.open();
   // a little hello for anyone opening devtools
   console.log('%c Red %c is on the way. Ideas start on paper.', 'background:#ff4a1c;color:#fbfbf9;font-weight:700;padding:2px 6px', 'color:#111');
 });

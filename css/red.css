@@ -1,6 +1,5 @@
 /* Red always occupies his original square. */
-.messenger__bird.red-live, .red-reset, .red-open, .red-book button {font:inherit; color:inherit;}
-button.messenger__bird {margin:0; padding:0; border:0; background:none;}
+.messenger__bird.red-live, .red-reset {font:inherit; color:inherit;}
 .messenger__bird.red-live {user-select:none; touch-action:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;}
 .messenger__bird--lost.red-live {touch-action:auto;}
 .messenger__bird.red-live::after {display:none;}
@@ -22,50 +21,3 @@ button.messenger__bird {margin:0; padding:0; border:0; background:none;}
   .red-drag .red-live > canvas {rotate:7deg;}
 }
 @keyframes red-breathe {50%{transform:translateY(1%) scaleY(.965)}}
-
-/* Sketchbook */
-.red-open {display:inline-flex;align-items:center;gap:9px;padding:6px 15px 6px 9px;background:var(--sand);border:1px solid var(--line);border-radius:100px;font-size:15px;font-weight:600;}
-.case-head .red-open {margin-top:22px;}
-.red-open:hover {background:#ffe2ce;}
-.red-open img{image-rendering:pixelated;}
-.tools .red-open span{padding:0;background:none;}
-.reading-red {overflow:hidden;}
-.red-book {width:min(910px,94vw);max-width:none;max-height:92vh;max-height:92dvh;padding:0;border:0;border-radius:22px;background:var(--bg);color:var(--text);overscroll-behavior:contain;box-shadow:0 24px 100px #0004;}
-.red-book::backdrop {background:#15120e99;}
-.red-book, .red-book * {cursor:auto;}
-.red-book button,.red-book a {cursor:pointer;}
-.red-book button {border:0;background:none;padding:6px 12px;line-height:1.25;font-weight:600;font-size:14px;border-radius:50px;min-height:36px;}
-.red-book button:hover:not(:disabled){background:var(--sand);color:#111;}
-.book-top,.book-tabs,.book-pages,.book-reward{display:flex;align-items:center;gap:6px;}
-.book-top {padding:14px 22px 8px;justify-content:space-between;font:700 23px var(--font-head);letter-spacing:-.9px;}
-.red-book .book-close{font-size:25px;line-height:1; background:var(--sand);width:38px;padding:0;}
-.book-tabs,.book-pages{flex-wrap:wrap;}
-.book-tabs{padding:5px 20px 16px;}
-.red-book .book-tabs [aria-pressed=true]{background:var(--paper);color:#131313;}
-.book-spread{display:grid;grid-template-columns:1.15fr 1fr;border-top:1px solid var(--line);}
-.book-figure{position:relative;margin:0;display:grid;place-items:center;min-width:0;padding:24px;border-right:1px solid var(--line);}
-.book-figure img {width:100%;height:clamp(265px,50vh,470px);object-fit:contain;}
-.book-figure img[aria-busy]{opacity:0;}
-.book-figure:has(img[aria-busy])::before{content:'Loading artwork…';position:absolute;font-size:14px;background:white;color:#171717;padding:6px 12px;border-radius:4px;}
-.book-figure figcaption{position:absolute;left:18px;bottom:16px;padding:2px 12px;border:1.5px solid;border-radius:4px;background:var(--paper);font:700 14px/1.7 var(--font-body);rotate:-4deg;}
-.book-note{padding:clamp(18px,3vw,36px);display:flex;flex-direction:column;gap:20px;background:linear-gradient(90deg,#00000005,transparent 14px),var(--bg);}
-.book-note h2{margin-bottom:13px;font-size:clamp(29px,3.5vw,43px);}
-.book-note p{font-size:16px;line-height:1.48;color:#454343;}
-.book-index{font:600 12px/1.3 var(--font-body);letter-spacing:1.25px;text-transform:uppercase;color:var(--muted);}
-.red-book .book-pages button{border:1px solid #0002;}
-.red-book .book-pages [aria-pressed=true],.red-book .book-collect {background:#151515;color:white;}
-.book-reward{border-top:1px dashed #aaa;padding-top:16px;margin-top:auto;gap:17px;}
-.book-reward canvas{width:68px;image-rendering:pixelated;padding:6px;background:var(--paper);border:2px dashed #111;rotate:-6deg;}
-.book-reward a{display:block;font-size:14px;font-weight:600;margin-top:6px;}
-.red-book .book-collect:disabled{background:transparent;color:#111;padding:0;min-height:22px;cursor:auto;}
-@media(max-width:670px) {
-  .book-spread{grid-template-columns:100%;}
-  .book-figure{padding:12px; border-right:0;border-bottom:1px solid var(--line);}
-  .book-figure img{height:clamp(150px,29vh,270px);}
-  .book-top{padding:9px 12px;position:sticky;top:0;z-index:1;background:var(--bg);font-size:21px;}
-  .book-tabs{padding:0 12px 10px;gap:3px;}
-  .red-book button{font-size:13px;padding:6px 9px;}
-  .red-book .book-close{font-size:24px;}
-  .book-note{gap:13px;}
-  .book-note p{font-size:15px;}
-}

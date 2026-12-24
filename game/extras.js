@@ -1,5 +1,5 @@
 // Red's wardrobe is shared by the menu, the playfield and the score postcard.
-window.makeRedCollection = function ({$, SPR, G, show, focusFirst, toast, store, levelBest, getBest}) {
+window.makeRedWardrobe = function ({$, SPR, G, show, focusFirst, store, levelBest, getBest}) {
   const A=window.RedArt;
   const options=[
     ['look','Outfits',Object.entries(A.looks).filter(([id])=>id!=='lost')],
@@ -8,14 +8,9 @@ window.makeRedCollection = function ({$, SPR, G, show, focusFirst, toast, store,
     ['sky','Weather',[['auto','Route'],['clear','Day'],['rain','Rain'],['night','Night'],['snow','Snow']]]
   ];
   const saved=store.get('wardrobe',{}) || {}, pick={};
-  let stamps=A.collected(), atlas;
-  function locked(type,id) {
-    if(type==='look' && A.stamps.includes(id))return stamps.includes(id)?'':A.labels[id]+' stamp';
-    const n={scarf:1,blush:1,cool:2,'excited-eyes':3,angry:3,crown:4,lab:4}[id]||0;
-    return stamps.length<n?n+' stamp'+(n===1?'':'s'):'';
-  }
+  let atlas;
   options.forEach(([key,,items])=>{
-    pick[key]=items.some(([k])=>k===saved[key]) && !locked(key,saved[key])?saved[key]:items[0][0];
+    pick[key]=items.some(([k])=>k===saved[key])?saved[key]:items[0][0];
   });
   const make=(size=64)=>{const el=document.createElement('canvas');el.width=el.height=size;return el;};
   const draw=(can,opt={})=>{
@@ -31,35 +26,15 @@ window.makeRedCollection = function ({$, SPR, G, show, focusFirst, toast, store,
       SPR[name]=c;
     });
   }
-  function sync(){
-    stamps=A.collected();
-    $('#stampCount').textContent=stamps.length+'/4';
-  }
-  function earn(){
-    const id=A.stamps.find(s=>!A.collected().includes(s));
-    if(!id || !A.collect(id))return;
-    sync();
-    const n=stamps.length;
-    toast(A.labels[id]+' stamp · '+n+'/4',n===2?'Paint Shift unlocked':n===4?'Midnight Press unlocked':A.looks[id]+' unlocked');
-  }
   function present(){
     const host=$('#lookOptions');host.replaceChildren();
-    const album=$('#stampAlbum');album.replaceChildren();
-    for(const name of A.stamps) {
-      const cell=document.createElement('a'),icon=make(), owned=stamps.includes(name);
-      cell.href='../'+name+'.html#sketchbook';
-      cell.className='stamp '+(owned?'collected':'');
-      cell.setAttribute('aria-label',A.labels[name]+(owned?' collected':' stamp')+' · open sketchbook');
-      draw(icon,{look:name,face:'',extra:''});cell.append(icon,A.labels[name]+(owned?' ✓':' ↗'));album.append(cell);
-    }
     for(const [key,title,items] of options){
       const group=document.createElement('fieldset'),caption=document.createElement('legend');
       caption.textContent=title;group.append(caption);
       for(const [val,label] of items) {
-        const b=document.createElement('button'),needs=locked(key,val);
+        const b=document.createElement('button');
         b.type='button';b.textContent=label;b.dataset.item=val;
-        b.setAttribute('aria-pressed',String(pick[key]===val));b.disabled=!!needs;
-        if(needs){const s=document.createElement('small');s.textContent=needs;b.append(s);}
+        b.setAttribute('aria-pressed',String(pick[key]===val));
         b.addEventListener('click',()=>{
           pick[key]=val;store.set('wardrobe',pick);wear();
           group.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
@@ -74,10 +49,9 @@ window.makeRedCollection = function ({$, SPR, G, show, focusFirst, toast, store,
   function preview(){
     draw($('#outfitModel'));
     $('#lookName').textContent=A.looks[pick.look];
-    $('#lookTotal').textContent=stamps.length+' / 4 stamps';
   }
   function open(){
-    sync();present();show('collection');$('#collection .panel').scrollTop=0;focusFirst('#collection');
+    present();show('customize');$('#customize .panel').scrollTop=0;focusFirst('#customize');
   }
   function climate(){
     if(pick.sky!=='auto')return pick.sky;
@@ -147,7 +121,5 @@ window.makeRedCollection = function ({$, SPR, G, show, focusFirst, toast, store,
       }catch(e){if(e.name!=='AbortError')download();}
     });
   }
-  window.addEventListener('storage',e=>{if(e.key==='red.stamps'){sync();if(!$('#collection').hidden)present();}});
-  window.addEventListener('pageshow',()=>{sync();if(!$('#collection').hidden)present();});
-  return {sync,open,wear,earn,palette,weather,card,count:()=>stamps.length};
+  return {open,wear,palette,weather,card};
 };

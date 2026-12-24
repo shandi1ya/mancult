@@ -5,8 +5,6 @@
         blue = '#2362cb', sky = '#75dcff', navy = '#142644', teal = '#2ad4a2';
   const looks = {classic:'Classic',ode:'Coffee break',desportivos:'Team 26',vignette:'Paint club',
     posters:'Print studio',lab:'Circuit lab',lost:'Wrong turn'};
-  const stamps = ['ode','desportivos','vignette','posters'];
-  const labels = {ode:'Ode',desportivos:'Desportivos',vignette:'Vignette',posters:'Posters'};
   function paint(c, opts = {}) {
     const {base, sheet, frame = 0, look = 'classic', face = '', lift = 0, extra = ''} = opts;
     c.save();
@@ -141,17 +139,5 @@
     if(extra==='crown')tile(23,0,['.k......kk......k.','.kgk...kggk...kgk.','.kggk.kgwwgk.kggk.','.kgggkggggggkgggk.','..kgggggrrgggggk..','..kgggggrrgggggk..','..kggggggggggggk..','..kkkkkkkkkkkkkk..']);
     c.restore();
   }
-  // Shared, local-only project stamps. Read the latest list before adding a stamp.
-  const read = (key,fallback) => { try {return JSON.parse(localStorage.getItem('red.'+key)) ?? fallback;} catch {return fallback;} };
-  const save = (key,val) => { try {localStorage.setItem('red.'+key,JSON.stringify(val));return true;} catch {return false;} };
-  const session = new Set();
-  const collected = () => {
-    const a=read('stamps',[]);
-    return stamps.filter(s=>session.has(s)||(Array.isArray(a)&&a.includes(s)));
-  };
-  const collect = id => {
-    if(!stamps.includes(id)||collected().includes(id)) return false;
-    session.add(id);save('stamps',collected());return true;
-  };
-  window.RedArt={paint,looks,stamps,labels,read,save,collected,collect};
+  window.RedArt={paint,looks};
 })();

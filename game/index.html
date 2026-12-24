@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="extras.css?v=red-2">
 </head>
 <body>
   <div id="app">
@@ -62,7 +62,7 @@
         <h1>Red's Delivery Run</h1>
         <nav class="menu-list">
           <button type="button" class="menu-item scramble" data-act="play">Play</button>
-          <button type="button" class="menu-item" data-act="collection">Collection<small id="stampCount">0/4</small></button>
+          <button type="button" class="menu-item scramble" data-act="customize">Customize Red</button>
           <button type="button" class="menu-item scramble" data-act="sound" id="soundBtn">Sound: on</button>
           <button type="button" class="menu-item scramble" data-act="eggs" id="eggsBtn" hidden>Eggs found 0/8</button>
         </nav>
@@ -76,12 +76,10 @@
       </div>
     </section>
 
-    <section class="screen dim" id="collection" aria-labelledby="collectionTitle" hidden>
-      <div class="panel wide collection-panel">
-        <div class="album-head"><div><p class="eyebrow" id="lookTotal"></p><h2 id="collectionTitle">Red’s collection</h2></div>
+    <section class="screen dim" id="customize" aria-labelledby="customizeTitle" hidden>
+      <div class="panel wide customize-panel">
+        <div class="customize-head"><h2 id="customizeTitle">Customize Red</h2>
           <button class="chip" type="button" data-act="menu">Done</button></div>
-        <p class="album-caption">Deliver mail or open a project and collect its stamp. Two stamps unlock a secret route. All four unlock another.</p>
-        <div id="stampAlbum"></div>
         <div class="wardrobe">
           <div class="fitting"><canvas width="64" height="64" id="outfitModel" aria-label="Red in the selected outfit"></canvas><b id="lookName"></b></div>
           <div id="lookOptions"></div>
@@ -167,8 +165,8 @@
   </div>
   <div id="cursor" aria-hidden="true"></div>
 
-  <script src="../js/red-art.js"></script>
-  <script src="extras.js"></script>
-  <script src="game.js?v=red-collection"></script>
+  <script src="../js/red-art.js?v=red-2"></script>
+  <script src="extras.js?v=red-2"></script>
+  <script src="game.js?v=red-2"></script>
 </body>
 </html>
