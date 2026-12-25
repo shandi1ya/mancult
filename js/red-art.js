@@ -236,19 +236,7 @@
     c.scale(c.canvas.width / 64, c.canvas.height / 64);
     c.clearRect(0, 0, 64, 64);
     const turned = base && (opts.tracking || opts.yaw || opts.pitch || adjust);
-    // The 8 x 4 portfolio sheet has its own registration. Game sprites stay 64 x 64.
-    if (opts.motion) {
-      const {image, cell} = opts.motion;
-      c.imageSmoothingEnabled = true;
-      c.drawImage(image, cell%8*144, Math.floor(cell/8)*156, 144,156, 0,-3,64,69);
-      // Keep page accessories attached through anticipation, lift and landing.
-      if (cell>=26 && cell<=30) {
-        const [height,feet] = [[.85,64],[.91,60],[.86,53],[.91,59],[.85,64]][cell-26];
-        c.translate(0,feet-height*64);
-        c.scale(1,height);
-      }
-    }
-    else if (base && !turned) c.drawImage(base, 0, 0, 64, 64);
+    if (base && !turned) c.drawImage(base, 0, 0, 64, 64);
     else if (sheet) c.drawImage(sheet, 64 * frame, 0, 64, 64, 0, 0, 64, 64);
     // A slight overlap keeps neighbouring pixels joined at fractional angles.
     const bleed=turned ? .13 : 0;
@@ -302,7 +290,7 @@
       if(['blush','excited','happy'].includes(face)) box(a+(i?3:0),33.5,7,1.6,'#ff9680');
     }
     if(turned)turnBody(c,opts,box,tile,line,drawEye);
-    else if(!opts.motion && eyeChange) { drawEye(0);drawEye(1); }
+    else if(eyeChange) { drawEye(0);drawEye(1); }
     if(face==='cool')box(29,24,7,1,navy);
     if(face==='angry')tile(48,9,['.k.k.','kk.kk','.....','kk.kk','.k.k.'],{k:paper});
     if(face==='blush')tile(45,4,['.kk..kk.','krrkkrrk','krhrrrrk','krrrrrrk','.krrrrk.','..krrk..','...kk...']);
