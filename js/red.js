@@ -16,7 +16,22 @@
   sprite.src=new URL('red-sprites.png',base.src);
   let visible=false,lastMove=Date.now(),busyUntil=0,clock,raf,previous='',gesture='',timer;
   let aimX=0,aimY=0,offsetX=0,offsetY=0,drag=null,blockUntil=0;
-  let nextBlink=Date.now()+2300,nextLift=Date.now()+7000;
+  let yaw=0,pitch=0,lastTick=0,arm=1,adjusting=false,touchReset;
+  // The wing travels to the hinge, presses, holds, then folds back down.
+  // Times are milliseconds from the start of the gesture, independent of fps.
+  const adjustKeys = [
+    // time, wing drawing, rise, dip, glint, blink
+    [0,0,0,0], [80,0,0,.5], [145,1,0,1], [205,2,0,1],
+    [255,3,0,1], [300,4,0,1], [345,5,0,1], [390,6,0,1],
+    [430,7,0,1], [470,8,0,1], [520,9,0,1],
+    [580,9,.5,1], [625,9,1.5,.5,0,true], [670,9,2.5,0,0,true],
+    [720,9,2.5,0,0,true], [770,9,2,0,20], [825,9,2,0,34],
+    [880,9,2,0,49], [940,9,2,0,64], [1000,8,2,0],
+    [1050,7,2,0], [1100,6,1.5,0], [1145,5,1,0], [1190,4,.5,0],
+    [1235,3,.5,0], [1285,2,0,0], [1340,1,0,0], [1400,0,0,0]
+  ];
+  const adjustDuration = 1480;
+  let nextBlink=Date.now()+2300,nextLift=Date.now()+4500;
   let hour=new Date().getHours(),night=hour>=22 || hour<6;
   const hover=()=>contact?.classList.contains('is-playing');
   const installed=()=>canvas.isConnected;
@@ -30,30 +45,54 @@
     const snooze=!calm && !drag && rest>(night?12000:26000);
     const action=now<busyUntil ? gesture:'';
     let face=action || (snooze?'sleep':'');
-    let lift=0;
+    let adjust, frame=-1;
+
+    const age=now-nextLift;
+    if(age>=0 && (age>=adjustDuration || face || calm || drag || fly())) nextLift=now+11500;
     if(!face && !calm && !drag && !fly()){
-      const age=now-nextLift;
-      if(age>=0 && age<600) lift=age<135||age>450?1:2;
-      if(age>=600)nextLift=now+11500;
-      if(!lift && now>=nextBlink) {
+      if(now>=nextLift) {
+        while(frame+1<adjustKeys.length && adjustKeys[frame+1][0]<=age) frame++;
+        const [,wing,push,dip,glint,blink]=adjustKeys[frame];
+        if(!adjusting) arm=yaw>.08?-1:1;
+        adjust={wing,push,dip,glint,side:arm};
+        if(blink) face='blink';
+        nextBlink=nextLift+adjustDuration+2600;
+      }else if(now>=nextBlink) {
         if(now<nextBlink+(night?175:120)) face='blink';
         else nextBlink=now+3680;
       }
     }
-    const x=calm||snooze?0:aimX, y=calm||snooze?0:aimY;
-    const key=[face,x,y,lift,night,drag?.moved].join('/');
+    adjusting=!!adjust;
+    const settle=calm||snooze||drag||fly();
+    const x=settle?0:aimX, y=settle?0:aimY;
+    // Eyes lead. Red turns his shoulders after them, steadies himself
+    // for the nudge and turns back to the current pointer as his wing folds.
+    const reach=adjust ? clamp(Math.min(age/380,(adjustDuration-age)/390),0,1) : 0;
+    const targetX=x*(1-.7*reach), targetY=y*(1-.85*reach);
+    const dt=clamp(now-lastTick,1,34);
+    lastTick=now;
+    const follow=(val,target)=>{
+      if(calm || Math.abs(val-target)<.018)return target;
+      return val+(target-val)*(1-Math.exp(-dt/72));
+    };
+    yaw=follow(yaw,targetX); pitch=follow(pitch,targetY);
+    const moving=yaw!==targetX||pitch!==targetY;
+    const turn=Math.round(yaw*16)/16, nod=Math.round(pitch*12)/12;
+    const key=[face,x,y,turn,nod,frame,night,drag?.moved].join('/');
     if(key!==previous){
       previous=key;
-      A.paint(pen,{base,look,face,lift,x,y});
+      A.paint(pen,{base,look,face,adjust,x,y,yaw:turn,pitch:nod,tracking:!calm});
       bird.classList.toggle('red-rest',snooze);
       bird.classList.toggle('red-morning',!night && hour<12 && !snooze);
       if(say && hover() && !fly()) say.textContent=face==='angry'?'Hey, easy!':'Play my game';
     }
     clearTimeout(clock);
+    if(moving){schedule();return;}
     if (!calm || action) {
       const wait=action ? busyUntil-now+2 : snooze ? 1500 :
-        lift || face==='blink' ? 45 : Math.min(1000,nextBlink-now,nextLift-now);
-      clock=setTimeout(schedule, Math.max(35,wait));
+        adjust ? (adjustKeys[frame+1]?.[0] ?? adjustDuration)-age :
+        face==='blink' ? 45 : Math.min(1000,nextBlink-now,nextLift-now);
+      clock=setTimeout(schedule, Math.max(adjust?8:35,wait-(adjust?8:0)));
     }
   }
   function schedule(){if(!raf && visible && !document.hidden)raf=requestAnimationFrame(draw);}
@@ -67,13 +106,27 @@
     if(was)react('happy',330);
   }
   function aim(e){
-    if(rm.matches || !visible || drag || e.pointerType==='touch' || e.buttons)return;
+    if(rm.matches || !visible || drag || !e.isPrimary || (e.buttons && e.pointerType!=='touch'))return;
+    if(e.pointerType!=='touch')clearTimeout(touchReset);
     wake();
-    const b=bird.getBoundingClientRect();
-    const deltaX=e.clientX-b.left-b.width/2, deltaY=e.clientY-b.top-b.height*.398;
-    const x=Math.round(clamp(deltaX/180,-1,1)*4)/4;
-    const y=Math.round(clamp(deltaY/145,-1,1)*4)/4;
+    // Use the stable perch rather than a transformed head as the pivot.
+    const b=(contact?wrap:bird).getBoundingClientRect();
+    const dx=e.clientX-(b.left+b.width/2+offsetX);
+    const dy=e.clientY-(b.top+bird.offsetHeight*.40+offsetY);
+    const axis=(d,range)=>Math.round(clamp(Math.sign(d)*Math.max(0,Math.abs(d)-8)/range,-1,1)*16)/16;
+    const x=axis(dx,Math.max(150,b.width*1.6)),y=axis(dy,Math.max(135,b.width*1.3));
     if(x!==aimX || y!==aimY){aimX=x;aimY=y;schedule();}
+  }
+  function center(){
+    clearTimeout(touchReset);
+    aimX=aimY=0;
+    if(visible)schedule();
+  }
+  function tap(e){
+    if(e.pointerType!=='touch'||!visible || bird.contains(e.target))return;
+    aim(e);
+    clearTimeout(touchReset);
+    touchReset=setTimeout(center,1500);
   }
   function activate(){
     if(!base.naturalWidth || installed())return;
@@ -83,15 +136,18 @@
     if('IntersectionObserver' in window){
       new IntersectionObserver(([entry])=>{
         visible=entry.isIntersecting;
-        if(visible){lastMove=Date.now();nextBlink=lastMove+2300;nextLift=lastMove+6400;previous='';schedule();}
-        else clearTimeout(clock);
+        if(visible){lastMove=Date.now();nextBlink=lastMove+2300;nextLift=lastMove+4500;previous='';schedule();}
+        else {clearTimeout(clock);center();yaw=pitch=0;adjusting=false;}
       }).observe(bird);
     }else{visible=true;schedule();}
   }
   if(base.complete)activate();else base.addEventListener('load',activate,{once:true});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();schedule();}});
-  rm.addEventListener?.('change',()=>{previous='';schedule();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)center();else{wake();schedule();}});
+  rm.addEventListener?.('change',()=>{previous='';center();});
   document.addEventListener('pointermove',aim,{passive:true});
+  document.addEventListener('pointerdown',tap,{passive:true});
+  document.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')center();});
+  window.addEventListener('blur',center);
   for(const ev of ['keydown','pointerdown','scroll'])window.addEventListener(ev,wake,{passive:true});
   if(!contact)return;
   bird.addEventListener('pointerenter',()=>{previous='';wake();schedule();});
@@ -102,7 +158,7 @@
     wrap.style.setProperty('--red-y',y+'px');
     wrap.classList.toggle('red-away',!!(x||y));
   }
-  function home(){place(0,0);wrap.classList.remove('red-drag');drag=null;}
+  function home(){place(0,0);wrap.classList.remove('red-drag');drag=null;center();}
   const reset=document.createElement('button');
   reset.type='button';reset.className='red-reset';reset.textContent='Call Red back';
   reset.addEventListener('click',()=>{home();bird.focus({preventScroll:true});});
@@ -118,6 +174,7 @@
   bird.addEventListener('pointerdown',e=>{
     if(e.button!==0 || !e.isPrimary || e.metaKey || e.ctrlKey || fly()) return;
     const b=bird.getBoundingClientRect(),r=contact.getBoundingClientRect();
+    center();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,fromX:offsetX,fromY:offsetY,b,r,moved:false};
     bird.setPointerCapture(e.pointerId);
   });
